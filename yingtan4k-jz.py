@@ -382,7 +382,7 @@ def home_vod():
     for item in list_of(data.get('list')):
         if isinstance(item, dict):
             vlist.extend(list_of(item.get('vlist')))
-    return {'list': vlist}
+    return {'list': vlist[:60]}
 
 
 def paginated(data, requested_page):
@@ -538,6 +538,9 @@ def play(play_id):
 
 
 class Spider(Spider):
+    def __init__(self):
+        self.extend = ''
+
     def getName(self):
         return '🎬 影探4K'
 
