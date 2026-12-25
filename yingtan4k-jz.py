@@ -367,6 +367,9 @@ def home(extend=''):
                 })
         if groups:
             filters[tid] = groups
+    if not classes:
+        classes = [{'type_id': str(i), 'type_name': n} for i, n in
+                   [(1,'电影'),(2,'电视剧'),(3,'综艺'),(4,'动漫')]]
     result = {'class': classes, 'filters': filters}
     if classes:
         _home_cache[cache_key] = (time.time() + HOME_CACHE_TTL, result)
@@ -548,19 +551,34 @@ class Spider(Spider):
         return False
 
     def homeContent(self, filter):
-        return home(self.extend)
+        try:
+            return home(self.extend)
+        except Exception:
+            return {'class': [{'type_id': str(i), 'type_name': n} for i, n in [(1,'电影'),(2,'电视剧'),(3,'综艺'),(4,'动漫')]], 'filters': {}}
 
     def homeVideoContent(self):
-        return home_vod()
+        try:
+            return home_vod()
+        except Exception:
+            return {'list': []}
 
     def categoryContent(self, tid, pg, filter, extend):
-        return category(tid, pg, extend)
+        try:
+            return category(tid, pg, extend)
+        except Exception:
+            return {'list': [], 'page': 1, 'pagecount': 1, 'limit': 20, 'total': 0}
 
     def detailContent(self, ids):
-        return detail(ids)
+        try:
+            return detail(ids)
+        except Exception:
+            return {'list': []}
 
     def searchContent(self, key, quick, pg='1'):
-        return search(key, pg)
+        try:
+            return search(key, pg)
+        except Exception:
+            return {'list': [], 'page': 1, 'pagecount': 1, 'limit': 20, 'total': 0}
 
     def playerContent(self, flag, id, vipFlags):
         return play(id)
