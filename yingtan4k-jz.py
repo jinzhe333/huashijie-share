@@ -7,7 +7,28 @@ import re
 import time
 import urllib.parse
 
-import requests
+import urllib.request as _urlreq
+
+class _Rsp:
+    def __init__(self, status_code, text):
+        self.status_code = status_code
+        self.text = text
+    def json(self):
+        return json.loads(self.text)
+
+class _Requests:
+    @staticmethod
+    def get(url, headers=None, timeout=15, allow_redirects=True):
+        req = _urlreq.Request(url, headers=headers or {})
+        with _urlreq.urlopen(req, timeout=timeout) as r:
+            body = r.read().decode('utf-8', errors='replace')
+            return _Rsp(r.status, body)
+
+try:
+    import requests
+except Exception:
+    requests = _Requests
+
 try:
     from Crypto.Cipher import AES
     from Crypto.Util.Padding import unpad
