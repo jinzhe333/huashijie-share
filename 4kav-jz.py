@@ -1,0 +1,529 @@
+# -*- coding: utf-8 -*-
+import sys
+import os
+import re
+import json
+import gzip
+import zlib
+import ssl
+import html as html_parser
+import urllib.request
+import urllib.parse
+
+try:
+    from base.spider import Spider
+except ImportError:
+    class Spider(object):
+        pass
+
+class Spider(Spider):
+    def __init__(self):
+        self.site_url = "https://4k-av.com"
+        self.header = {
+            "User-Agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/17.0 Mobile/15E148 Safari/604.1",
+            "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,image/avif,image/webp,*/*;q=0.8",
+            "Accept-Language": "zh-CN,zh;q=0.9,en;q=0.8",
+            "Connection": "keep-alive"
+        }
+
+    def init(self, extend=""):
+        pass
+
+    def _fetch(self, url, headers=None):
+        req_headers = dict(self.header)
+        if headers:
+            req_headers.update(headers)
+        req = urllib.request.Request(url, headers=req_headers)
+        ctx = ssl.create_default_context()
+        ctx.check_hostname = False
+        ctx.verify_mode = ssl.CERT_NONE
+
+        opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))
+        resp = opener.open(req, timeout=15)
+        raw = resp.read()
+        final_url = resp.geturl()
+        status_code = resp.getcode()
+        resp_headers = dict(resp.headers)
+
+        encoding = resp_headers.get("Content-Encoding", "").lower()
+        if "gzip" in encoding:
+            try:
+                raw = gzip.decompress(raw)
+            except Exception:
+                pass
+        elif "deflate" in encoding:
+            try:
+                raw = zlib.decompress(raw)
+            except Exception:
+                pass
+
+        try:
+            html_text = raw.decode("utf-8")
+        except Exception:
+            try:
+                html_text = raw.decode("gbk", errors="ignore")
+            except Exception:
+                html_text = raw.decode("latin1", errors="ignore")
+
+        return status_code, final_url, resp_headers, html_text
+
+    def _clean_text(self, text):
+        if not text:
+            return ""
+        text = html_parser.unescape(text)
+        text = re.sub(r'<[^>]+>', '', text)
+        return text.replace("\r", "").replace("\n", "").replace("\t", "").strip()
+
+    def _extract_image(self, block_html, href=""):
+        patterns = [
+            r'data-src=["\']([^"\']+)["\']',
+            r'data-original=["\']([^"\']+)["\']',
+            r'data-lazy=["\']([^"\']+)["\']',
+            r'<img[^>]*src=["\']([^"\']+)["\']',
+            r'background(?:-image)?:\s*url\(["\']?([^"\'\)]+)["\']?\)'
+        ]
+        for pat in patterns:
+            m = re.search(pat, block_html, re.I)
+            if m:
+                img_url = m.group(1).strip()
+                if img_url and not img_url.startswith("data:image"):
+                    if img_url.startswith("//"):
+                        return "https:" + img_url
+                    elif img_url.startswith("/"):
+                        return self.site_url + img_url
+                    return img_url
+        if href and href.startswith(("/tv/", "/movie/")):
+            clean_href = href.rstrip("/")
+            return "%s%s/poster_nail.jpg" % (self.site_url, clean_href)
+        return ""
+
+    def homeContent(self, filter):
+        tag_list = [
+            ("tag_dongzuo", "动作"),
+            ("tag_juqing", "剧情"),
+            ("tag_maoxian", "冒险"),
+            ("tag_xiju", "喜剧"),
+            ("tag_guocanju", "国产剧"),
+            ("tag_kongbu", "恐怖"),
+            ("tag_zhanzheng", "战争"),
+            ("tag_kehuan", "科幻"),
+            ("tag_donghua", "动画"),
+            ("tag_hanju", "韩剧"),
+            ("tag_fanzui", "犯罪"),
+            ("tag_jilupian", "纪录片"),
+            ("tv", "电视剧"),
+            ("movie", "电影")
+        ]
+
+        classes = []
+        for tid, name in tag_list:
+            classes.append({
+                "type_id": tid,
+                "type_name": name
+            })
+
+        return {
+            "class": classes,
+            "filters": {}
+        }
+
+    def homeVideoContent(self):
+        try:
+            code, final_url, headers, html = self._fetch(self.site_url + "/")
+        except Exception:
+            return {"list": []}
+        card_dict = {}
+        ordered_hrefs = []
+        link_blocks = re.findall(r'(<a[^>]*href=["\']((?:/tv/|/movie/)[^"\']+)["\'][^>]*>(.*?)</a>)', html, re.S | re.I)
+        for full_tag, href, inner in link_blocks:
+            if href in ["/tv/", "/movie/", "/av/"] or re.search(r'page-\d+\.html', href):
+                continue
+            if re.search(r'/\d+/?$', href):
+                continue
+            if href not in card_dict:
+                card_dict[href] = {"vod_id": href, "vod_name": "", "vod_pic": "", "vod_remarks": ""}
+                ordered_hrefs.append(href)
+            pic = self._extract_image(inner, href)
+            if pic and not card_dict[href]["vod_pic"]:
+                card_dict[href]["vod_pic"] = pic
+            if not card_dict[href]["vod_name"]:
+                m = re.search(r'<h2[^>]*>([^<]+)</h2>', inner) or re.search(r'<img[^>]*alt=["\']([^"\']+)["\']', inner)
+                if m:
+                    name = re.sub(r'\s*(?:电影海报|电视剧海报|海报)$', '', self._clean_text(m.group(1))).strip()
+                    if name:
+                        card_dict[href]["vod_name"] = name
+        items = []
+        for href in ordered_hrefs:
+            item = card_dict[href]
+            if not item["vod_name"]:
+                continue
+            if not item["vod_pic"]:
+                item["vod_pic"] = "%s%s/poster_nail.jpg" % (self.site_url, href.rstrip("/"))
+            seg_start = html.find(href)
+            if seg_start != -1:
+                seg = html[seg_start:seg_start + 3000]
+                tm = re.search(r'标签[:：]\s*([^<]+)', seg)
+                if tm:
+                    item["vod_remarks"] = self._clean_text(tm.group(1)).replace(" ", ",")
+            items.append(item)
+        return {"list": items}
+
+    def _get_target_path(self, tid):
+        tag_map = {
+            "tag_dongzuo": "/tag/%E5%8A%A8%E4%BD%9C/",
+            "tag_juqing": "/tag/%E5%89%A7%E6%83%85/",
+            "tag_maoxian": "/tag/%E5%86%92%E9%99%A9/",
+            "tag_xiju": "/tag/%E5%96%9C%E5%89%A7/",
+            "tag_guocanju": "/tag/%E5%9B%BD%E4%BA%A7%E5%89%A7/",
+            "tag_kongbu": "/tag/%E6%81%90%E6%80%96/",
+            "tag_zhanzheng": "/tag/%E6%88%98%E4%BA%89/",
+            "tag_kehuan": "/tag/%E7%A7%91%E5%B9%BB/",
+            "tag_donghua": "/tag/%E5%8A%A8%E7%94%BB/",
+            "tag_hanju": "/tag/%E9%9F%A9%E5%89%A7/",
+            "tag_fanzui": "/tag/%E7%8A%AF%E7%BD%AA/",
+            "tag_jilupian": "/tag/%E7%BA%AA%E5%BD%95%E7%89%87/",
+            "tv": "/tv/",
+            "movie": "/movie/"
+        }
+        return tag_map.get(tid, "/tv/")
+
+    def categoryContent(self, tid, pg, filter, extend):
+        p = int(pg)
+        base_path = self._get_target_path(tid)
+
+        if p <= 1:
+            url = "%s%s" % (self.site_url, base_path)
+        else:
+            clean_base = base_path.rstrip("/")
+            total = None
+            try:
+                _c, _f, _h, root_html = self._fetch("%s%s" % (self.site_url, base_path))
+                m = re.search(r'页次\s*\d+\s*/\s*(\d+)', root_html)
+                if m:
+                    total = int(m.group(1))
+                else:
+                    nums = [int(x) for x in re.findall(r'page-(\d+)\.html', root_html)]
+                    if nums:
+                        total = max(nums)
+            except Exception:
+                total = None
+            if total:
+                target = total - p + 1
+                if target < 1:
+                    return {"list": [], "page": p, "pagecount": total, "limit": 20, "total": 0}
+                url = "%s%s/page-%s.html" % (self.site_url, clean_base, target)
+            else:
+                url = "%s%s/page-%s.html" % (self.site_url, clean_base, p)
+
+        try:
+            code, final_url, headers, html = self._fetch(url)
+        except Exception:
+            return {"list": [], "page": p, "pagecount": p, "limit": 20, "total": 0}
+
+        recomm_idx = html.find('id="recomm"')
+        scope = html[recomm_idx:] if recomm_idx != -1 else html
+
+        card_dict = {}
+        ordered_hrefs = []
+
+        link_blocks = re.findall(r'(<a[^>]*href=["\']((?:/tv/|/movie/)[^"\']+)["\'][^>]*>(.*?)</a>)', scope, re.S | re.I)
+
+        for full_tag, href, inner in link_blocks:
+            if href in ["/tv/", "/movie/", "/av/"] or re.search(r'page-\d+\.html', href):
+                continue
+
+            if href not in card_dict:
+                card_dict[href] = {
+                    "vod_id": href,
+                    "vod_name": "",
+                    "vod_pic": "",
+                    "vod_remarks": ""
+                }
+                ordered_hrefs.append(href)
+
+            pic = self._extract_image(inner, href)
+            if pic and not card_dict[href]["vod_pic"]:
+                card_dict[href]["vod_pic"] = pic
+
+            title_match = re.search(r'<h2[^>]*>([^<]+)</h2>', inner)
+            if not title_match:
+                title_match = re.search(r'<img[^>]*alt=["\']([^"\']+)["\']', inner)
+            if not title_match:
+                title_match = re.search(r'title=["\']([^"\']+)["\']', full_tag)
+
+            if title_match and not card_dict[href]["vod_name"]:
+                candidate_name = self._clean_text(title_match.group(1))
+                candidate_name = re.sub(r'\s*(?:电影海报|电视剧海报|海报)$', '', candidate_name).strip()
+                if candidate_name:
+                    card_dict[href]["vod_name"] = candidate_name
+
+            h2_match = re.search(r'<h2[^>]*>(.*?)</h2>', inner, re.S | re.I)
+            if h2_match and not card_dict[href]["vod_name"]:
+                card_dict[href]["vod_name"] = self._clean_text(h2_match.group(1))
+
+        items = []
+        for href in ordered_hrefs:
+            item = card_dict[href]
+            if not item["vod_name"]:
+                slug = href.strip("/").split("/")[-1]
+                slug_parts = slug.split("-", 1)
+                item["vod_name"] = slug_parts[1] if len(slug_parts) > 1 else slug
+
+            if not item["vod_pic"]:
+                item["vod_pic"] = "%s%s/poster_nail.jpg" % (self.site_url, href.rstrip("/"))
+
+            seg_start = html.find(href)
+            if seg_start != -1:
+                seg = html[seg_start:seg_start + 3000]
+                tm = re.search(r'标签[:：]\s*([^<]+)', seg)
+                if tm:
+                    item["vod_remarks"] = self._clean_text(tm.group(1)).replace(" ", ",")
+            items.append(item)
+
+        has_next = ("page-%s.html" % (p + 1)) in html
+        pagecount = (p + 1) if has_next else p
+
+        return {
+            "list": items,
+            "page": p,
+            "pagecount": pagecount,
+            "limit": len(items),
+            "total": 9999
+        }
+
+    def detailContent(self, ids):
+        vod_id = ids[0]
+        url = self.site_url + vod_id if vod_id.startswith("/") else vod_id
+
+        html = None
+        for _attempt in range(2):
+            try:
+                code, final_url, headers, html = self._fetch(url)
+                break
+            except Exception:
+                html = None
+        if html is None:
+            return {"list": []}
+
+        tag_m = re.search(r'标签[:：]\s*([^<]+)', html)
+        detail_remarks = self._clean_text(tag_m.group(1)).replace(" ", ",") if tag_m else "超清4K"
+
+        h1_match = re.search(r'<h1[^>]*>(.*?)</h1>', html, re.S | re.I)
+        vod_name = self._clean_text(h1_match.group(1)) if h1_match else ""
+
+        img_match = re.search(r'<div[^>]*id=["\'](?:poster|cover|pic)["\'][^>]*>(.*?)</div>', html, re.S | re.I)
+        vod_pic = self._extract_image(img_match.group(1) if img_match else html[:3000], vod_id)
+        if not vod_pic:
+            vod_pic = "%s%s/poster_nail.jpg" % (self.site_url, vod_id.rstrip("/"))
+
+        desc_match = re.search(r'<meta[^>]*name=["\']description["\'][^>]*content=["\']([^"\']+)["\']', html, re.I)
+        vod_content = desc_match.group(1).strip() if desc_match else ""
+
+        prefix_notice = ""
+        vod_content = prefix_notice + (vod_content if vod_content else "暂无剧情介绍")
+
+        series_path = vod_id.rstrip("/")
+        series_path = re.sub(r'/\d+$', '', series_path)
+        slug = series_path.strip("/").split("/")[-1]
+        ep_map = {}
+        for raw_href, ep_name in re.findall(r'<a[^>]*href=["\']([^"\']+)["\'][^>]*>(.*?)</a>', html, re.S | re.I):
+            ep_href = raw_href.strip()
+            ep_href = re.sub(r'^https?://[^/]+', '', ep_href)
+            if not ep_href.startswith("/"):
+                ep_href = series_path + "/" + ep_href.lstrip("./")
+            m = re.search(re.escape(slug) + r'/(\d+)/?(?:\.html)?$', ep_href)
+            if m:
+                num = int(m.group(1))
+                if 0 < num < 500 and num not in ep_map:
+                    ep_map[num] = ep_href
+                continue
+            clean_name = self._clean_text(ep_name).replace("▶", "").strip()
+            m2 = re.search(r'第\s*(\d+)\s*集', clean_name)
+            if m2 and slug in ep_href:
+                num = int(m2.group(1))
+                if num not in ep_map:
+                    ep_map[num] = ep_href
+        if '/movie/' not in vod_id and len(ep_map) < 2:
+            base_name = re.sub(r'第\s*\d+\s*集.*$', '', vod_name)
+            base_name = re.sub(r'全\s*\d+\s*集.*$', '', base_name).strip()
+            if base_name:
+                try:
+                    search_url = "%s/s?u=%s" % (self.site_url, urllib.parse.quote(base_name))
+                    _c, _f, _h, search_html = self._fetch(search_url)
+                    for href, inner in re.findall(r'<a[^>]*href=["\']((?:/tv/|/movie/)[^"\']+)["\'][^>]*>(.*?)</a>', search_html, re.S | re.I):
+                        card_name = self._clean_text(inner)
+                        if base_name not in card_name:
+                            continue
+                        em = re.search(r'第\s*(\d+)\s*集', card_name)
+                        if em:
+                            num = int(em.group(1))
+                            if num not in ep_map:
+                                ep_map[num] = href
+                except Exception:
+                    pass
+        if '/movie/' in vod_id:
+            ep_map = {}
+        episodes = ["第%s集$%s" % (num, ep_map[num]) for num in sorted(ep_map)]
+        if not episodes:
+            episodes.append("正片$%s" % vod_id)
+
+        play_url = "#".join(episodes)
+
+        vod = {
+            "vod_id": vod_id,
+            "vod_name": vod_name,
+            "vod_pic": vod_pic,
+            "type_name": "超清4K",
+            "vod_year": "",
+            "vod_area": "",
+            "vod_remarks": detail_remarks,
+            "vod_actor": "JZ-4K HDR 直连",
+            "vod_director": "JZ🍎🎄定制",
+            "vod_content": vod_content,
+            "vod_play_from": "JZ-4K HDR 直连",
+            "vod_play_url": play_url
+        }
+
+        return {"list": [vod]}
+
+    def playerContent(self, flag, id, vipFlags):
+        base_id = id if id.startswith("/") else "/" + id.lstrip("/")
+        variants = [base_id]
+        stripped = base_id.rstrip("/")
+        variants.append(stripped)
+        variants.append(stripped + "/")
+        m = re.search(r'/(\d+)$', stripped)
+        if m:
+            num = int(m.group(1))
+            variants.append(stripped[:m.start()] + "/%d/" % num)
+            variants.append(stripped[:m.start()] + "/%02d/" % num)
+            variants.append(stripped[:m.start()] + "/%d" % num)
+        seen = set()
+        play_url = ""
+        url = self.site_url + base_id
+        for variant in variants:
+            if variant in seen or play_url:
+                continue
+            seen.add(variant)
+            url = self.site_url + variant
+            html = ""
+            for _attempt in range(2):
+                try:
+                    code, final_url, headers, html = self._fetch(url)
+                    break
+                except Exception:
+                    html = ""
+            if not html:
+                continue
+            source_match = re.search(r'<source[^>]*src=["\']([^"\']+\.m3u8[^"\']*)["\']', html, re.I)
+            if source_match:
+                play_url = source_match.group(1).strip()
+                break
+            m3u8_match = re.search(r'["\'](https?://[^"\']+\.m3u8[^"\']*)["\']', html, re.I)
+            if m3u8_match:
+                play_url = m3u8_match.group(1).strip()
+                break
+
+        if play_url.startswith("/"):
+            play_url = self.site_url + play_url
+
+        play_headers = {
+            "User-Agent": self.header["User-Agent"],
+            "Referer": url
+        }
+
+        return {
+            "parse": 0,
+            "playUrl": "",
+            "url": play_url,
+            "header": play_headers
+        }
+
+    def searchContent(self, key, quick, pg="1"):
+        p = int(pg)
+        if p > 1:
+            return {"list": []}
+
+        encoded_key = urllib.parse.quote(key)
+        url = "%s/s?u=%s" % (self.site_url, encoded_key)
+
+        try:
+            code, final_url, headers, html = self._fetch(url)
+        except Exception:
+            return {"list": []}
+
+        card_dict = {}
+        ordered_hrefs = []
+        link_blocks = re.findall(r'(<a[^>]*href=["\']((?:/tv/|/movie/)[^"\']+)["\'][^>]*>(.*?)</a>)', html, re.S | re.I)
+
+        for full_tag, href, inner in link_blocks:
+            if href in ["/tv/", "/movie/", "/av/"]:
+                continue
+
+            if href not in card_dict:
+                card_dict[href] = {
+                    "vod_id": href,
+                    "vod_name": "",
+                    "vod_pic": "",
+                    "vod_remarks": ""
+                }
+                ordered_hrefs.append(href)
+
+            pic = self._extract_image(inner, href)
+            if pic and not card_dict[href]["vod_pic"]:
+                card_dict[href]["vod_pic"] = pic
+
+            title_match = re.search(r'<h2[^>]*>([^<]+)</h2>', inner)
+            if not title_match:
+                title_match = re.search(r'<img[^>]*alt=["\']([^"\']+)["\']', inner)
+            if not title_match:
+                title_match = re.search(r'title=["\']([^"\']+)["\']', full_tag)
+
+            if title_match and not card_dict[href]["vod_name"]:
+                candidate_name = self._clean_text(title_match.group(1))
+                candidate_name = re.sub(r'\s*(?:电影海报|电视剧海报|海报)$', '', candidate_name).strip()
+                if candidate_name:
+                    card_dict[href]["vod_name"] = candidate_name
+
+            h2_match = re.search(r'<h2[^>]*>(.*?)</h2>', inner, re.S | re.I)
+            if h2_match and not card_dict[href]["vod_name"]:
+                card_dict[href]["vod_name"] = self._clean_text(h2_match.group(1))
+
+        items = []
+        for href in ordered_hrefs:
+            item = card_dict[href]
+            if not item["vod_name"]:
+                slug = href.strip("/").split("/")[-1]
+                slug_parts = slug.split("-", 1)
+                item["vod_name"] = slug_parts[1] if len(slug_parts) > 1 else slug
+
+            if not item["vod_pic"]:
+                item["vod_pic"] = "%s%s/poster_nail.jpg" % (self.site_url, href.rstrip("/"))
+
+            seg_start = html.find(href)
+            if seg_start != -1:
+                seg = html[seg_start:seg_start + 3000]
+                tm = re.search(r'标签[:：]\s*([^<]+)', seg)
+                if tm:
+                    item["vod_remarks"] = self._clean_text(tm.group(1)).replace(" ", ",")
+            items.append(item)
+
+        return {"list": items}
+
+    def action(self, action):
+        return None
+
+    def liveContent(self):
+        return ""
+
+    def localProxy(self, params):
+        return None
+
+    def manualVideoCheck(self):
+        return False
+
+    def isVideoFormat(self, url):
+        return False
+
+    def destroy(self):
+        pass
