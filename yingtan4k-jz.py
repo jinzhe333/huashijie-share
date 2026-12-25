@@ -382,7 +382,7 @@ def home_vod():
     for item in list_of(data.get('list')):
         if isinstance(item, dict):
             vlist.extend(list_of(item.get('vlist')))
-    return {'list': vlist[:60]}
+    return {'list': vlist}
 
 
 def paginated(data, requested_page):
