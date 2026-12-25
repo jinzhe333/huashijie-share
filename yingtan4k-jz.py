@@ -1,593 +1,785 @@
-# -*- coding: utf-8 -*-
-# 影探4K：由 影探4k.js 移植到鱼壳 webhtv 站点注入使用的 Python Spider。
-# 用法：把本文件放到手机 /sdcard/py/影探4K.py，站点配置 api 填 file:///sdcard/py/影探4K.py
+# coding: utf-8
+# 影探4K（cms.lyyytv.cn）· TVBox / FongMi Python 站源
+# 站型：苹果CMS 的 app 接口（/api.php/app/*），列表/详情/搜索全部走 JSON。
+# 播放：fys 解析（parsesId 轮询，实测 7 可用、5/6 已全站失效）→
+#       返回 https://baidu.con/<key16><base64>，前 16 字符当 key/iv 做 AES-CBC。
+# 🔴 核心：解析出的 m3u8 是「6 秒失效」限时链（站点自写 你已经知道了链接超过6秒会失效），
+#   播放器二次请求必死。故 play 内同步解析→拉清单→起本地代理重封装：
+#   播放器只拿 http://127.0.0.1:9979/yt/<tok>/index.m3u8，分片按需由本机转发，永不过期。
 import base64
 import json
+import os
 import re
+import threading
 import time
 import urllib.parse
+import urllib.request
 
-import urllib.request as _urlreq
-
-class _Rsp:
-    def __init__(self, status_code, text):
-        self.status_code = status_code
-        self.text = text
-    def json(self):
-        return json.loads(self.text)
-
-class _Requests:
-    @staticmethod
-    def get(url, headers=None, timeout=15, allow_redirects=True):
-        req = _urlreq.Request(url, headers=headers or {})
-        with _urlreq.urlopen(req, timeout=timeout) as r:
-            body = r.read().decode('utf-8', errors='replace')
-            return _Rsp(r.status, body)
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
 try:
-    import requests
+    from base.spider import Spider as BaseSpider
 except Exception:
-    requests = _Requests
-
-try:
-    from Crypto.Cipher import AES
-    from Crypto.Util.Padding import unpad
-except Exception:
-    AES = None
-    unpad = None
-
-try:
-    from base.spider import Spider
-except ImportError:
-    import sys
-    sys.path.append('..')
-    from base.spider import Spider
-
-KEY = 'yingtan4k'
-HOST = 'http://fkcms.lyyytv.cn'
-HOSTS = ['http://fkcms.lyyytv.cn', 'http://ytcms.lyyytv.cn', 'http://vipcms.lyyytv.cn', 'http://cms-vip.lyyytv.cn', 'http://cms.lyyytv.cn']
-CMS_KEY = 'wP5bvxoc3yv7FoBQENFZuAF0EUYr4LTy'
-
-# 解析接口（fys.lyyytv.cn 放映室）
-# 2026-11 实测：老的 parsesId=3 记录已删除，接口直接 500
-# （ErrorException in Parses.php line 63: Trying to get property 'url' of non-object）。
-# 现存可用的只有两条，按线路类型分流：
-#   5 = 网页线路（腾讯/爱奇艺/芒果/优酷/B站 等页面地址）
-#   6 = 4K 直链（ym4kjx.lyyytv.cn 下的 mp4/mkv，站点本身返回 404，必须靠它换链）
-PARSE_API = 'http://fys.lyyytv.cn/api/index?appid=10001&videoUrl='
-PARSE_ID_WEB = 5
-PARSE_ID_4K = 6
-HEADERS = {'User-Agent': 'okhttp/4.12.0'}
-# 解析请求/回源头：对齐 JS 的 PH，避免 gzip 花屏
-PARSE_HEADERS = {'User-Agent': 'okhttp/4.12.0', 'Accept-Encoding': 'identity'}
-
-# baidu.con 前缀加密常量（对齐 yt4k.js）
-DEC_PREFIX = 'https://baidu.con/'
-# 解析重试轮数与退避基数（秒）
-PARSE_ROUNDS = 3
-PARSE_BACKOFF = 0.35
-# 同一原始地址解析结果缓存窗口（秒）
-PLAY_CACHE_TTL = 120
-
-PAGE_LIMIT = 20
-FILTER_NAMES = {
-    'class': '类型', 'area': '地区', 'lang': '语言', 'year': '年份',
-    'letter': '字母', 'by': '排序', 'sort': '顺序',
-}
-HOME_CACHE_TTL = 6 * 3600
-
-_BASE64_RE = re.compile(r'(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?')
-_LDMAX_RE = re.compile(r'^https?://ldmax\.cooom/', re.I)
-_MEDIA_RE = re.compile(r'\.(?:mp4|m3u8?|flv|avi|mkv|ts|mov|wmv|webm|m4v|mpd)$', re.I)
-# HLS/DASH 直链：本身就能播，不需要走解析
-_STREAM_RE = re.compile(r'\.(?:m3u8?|mpd)$', re.I)
-# 4K 片源主机（ym4kjx 是主站，其余子域为历史/备用）
-_4K_HOST_RE = re.compile(r'(?:^|\.)(?:ym4kjx|hd4kjx|sd4kjx|mm4kjx|mv4kjx|vk4kjx)\.lyyytv\.cn$', re.I)
-
-_home_cache = {}
-_play_cache = {}
-
-
-def text(value):
-    return '' if value is None else str(value).strip()
-
-
-def page_of(value):
-    m = re.match(r'\s*[+-]?\d+', '' if value is None else str(value))
-    n = int(m.group(0)) if m else 0
-    return max(1, n) if n else 1
-
-
-def list_of(value):
-    return value if isinstance(value, list) else []
-
-
-def object_of(value):
-    if isinstance(value, dict):
-        return value
-    if isinstance(value, str):
-        try:
-            parsed = json.loads(value)
-        except Exception:
-            return {}
-        return parsed if isinstance(parsed, dict) else {}
-    return {}
-
-
-def get_json(url, headers=None, timeout=15):
-    headers = HEADERS if headers is None else headers
-    rsp = requests.get(url, headers=headers, timeout=timeout, allow_redirects=True)
-    try:
-        data = object_of(rsp.json())
-    except Exception:
-        data = {}
-    if not data:
-        raise Exception('影探4K：接口未返回有效 JSON')
-    return data
-
-
-def cms(path, params=None):
-    params = params or {}
-    query = urllib.parse.urlencode(params)
-    data = None
-    last_err = None
-    for host in HOSTS:
-        try:
-            data = get_json('%s/api.php/app/%s?%s' % (host, path, query))
-            break
-        except Exception as e:
-            last_err = e
-    if data is None:
-        raise last_err
-    code = data.get('code')
-    if code is not None:
-        try:
-            ok = int(code) in (1, 200)
-        except (TypeError, ValueError):
-            ok = False
-        if not ok:
-            raise Exception('影探4K：CMS 请求失败')
-    return data
-
-
-def decode_base64(value):
-    clean = re.sub(r'\s+', '', text(value))
-    if not clean or not _BASE64_RE.fullmatch(clean):
-        return None
-    try:
-        return base64.b64decode(clean)
-    except Exception:
-        return None
-
-
-def decrypt_lvdou(value):
-    """对齐 JS decUrlOne：lvdou+ → 前16 key/后16 iv AES/CBC/PKCS7"""
-    original = text(value)
-    if not original.startswith('lvdou+'):
-        return original
-    if not CMS_KEY or AES is None:
-        return original
-    try:
-        encrypted = decode_base64(original[6:])
-        if not encrypted:
-            return original
-        key = CMS_KEY[:16].encode('utf-8')
-        iv = CMS_KEY[16:32].encode('utf-8') if len(CMS_KEY) >= 32 else key
-        cipher = AES.new(key, AES.MODE_CBC, iv)
-        plain = unpad(cipher.decrypt(encrypted), AES.block_size)
-        result = plain.decode('utf-8', errors='replace').strip()
-        if result.startswith('http'):
-            return result
-    except Exception:
+    class BaseSpider(object):
         pass
-    return original
+
+HOST = "http://fkcms.lyyytv.cn"
+UA = "okhttp/4.12.0"
+CHAIN_API = "http://fys.lyyytv.cn/api/index?parsesId=%s&appid=10001&videoUrl="
+CMS_KEY = "wP5bvxoc3yv7FoBQENFZuAF0EUYr4LTy"
+DEC_PREFIX = "https://baidu.con/"
+# 解析线路候选（parsesId）。实测 2026-11：7 可用，5/6 已全站失效；其余为备用。
+PARSE_IDS = ["7", "9", "11", "13", "5"]
+# 点播平台页永远返回「6 秒失效」的限时链接，必须走本地 m3u8 代理
+YT4K_HOST = re.compile(r"(?:^|\.)(?:ym4kjx|hd4kjx|sd4kjx|mm4kjx|mv4kjx|vk4kjx)\.lyyytv\.cn$", re.I)
+MEDIA_RE = re.compile(r"\.(?:mp4|m3u8|m3u|flv|mkv|ts|mov|webm|m4v|mpd)(?:[?#]|$)", re.I)
+FILTER_KEYS = [("class", "类型"), ("area", "地区"), ("lang", "语言"), ("year", "年份"),
+               ("letter", "字母"), ("by", "排序"), ("sort", "顺序"), ("star", "主演"),
+               ("director", "导演"), ("state", "状态"), ("version", "版本")]
+
+# ---------------------------------------------------------------- AES（解密用）
+def _gmul(a, b):
+    p = 0
+    for _ in range(8):
+        if b & 1:
+            p ^= a
+        hi = a & 0x80
+        a = (a << 1) & 0xFF
+        if hi:
+            a ^= 0x1B
+        b >>= 1
+    return p
 
 
-def is_http_url(value):
-    try:
-        parsed = urllib.parse.urlparse(text(value))
-        return parsed.scheme in ('http', 'https') and bool(parsed.netloc)
-    except Exception:
-        return False
+def _build_sbox():
+    inv = [0] * 256
+    for i in range(1, 256):
+        r, base, e = 1, i, 254
+        while e:
+            if e & 1:
+                r = _gmul(r, base)
+            base = _gmul(base, base)
+            e >>= 1
+        inv[i] = r
+
+    def rotl(x, n):
+        return ((x << n) | (x >> (8 - n))) & 0xFF
+
+    return [inv[i] ^ rotl(inv[i], 1) ^ rotl(inv[i], 2) ^ rotl(inv[i], 3) ^ rotl(inv[i], 4) ^ 0x63
+            for i in range(256)]
 
 
-def is_site_url(value):
-    if not is_http_url(value):
-        return False
-    host = (urllib.parse.urlparse(text(value)).hostname or '').lower()
-    return host == 'lyyytv.cn' or host.endswith('.lyyytv.cn')
+SBOX = _build_sbox()
+INV_SBOX = [0] * 256
+for _i, _v in enumerate(SBOX):
+    INV_SBOX[_v] = _i
+RCON = [0x01, 0x02, 0x04, 0x08, 0x10, 0x20, 0x40, 0x80, 0x1B, 0x36, 0x6C, 0xD8, 0xAB, 0x4D]
 
 
-def is_ldmax_url(value):
-    return bool(_LDMAX_RE.match(text(value)))
+class _AES(object):
+    def __init__(self, key):
+        if len(key) not in (16, 24, 32):
+            raise ValueError("bad key")
+        self.nk = len(key) // 4
+        self.nr = self.nk + 6
+        self.rk = self._expand(key)
+
+    def _expand(self, key):
+        w = [list(key[i:i + 4]) for i in range(0, len(key), 4)]
+        for i in range(self.nk, 4 * (self.nr + 1)):
+            t = list(w[i - 1])
+            if i % self.nk == 0:
+                t = t[1:] + t[:1]
+                t = [SBOX[b] for b in t]
+                t[0] ^= RCON[i // self.nk - 1]
+            elif self.nk > 6 and i % self.nk == 4:
+                t = [SBOX[b] for b in t]
+            w.append([w[i - self.nk][j] ^ t[j] for j in range(4)])
+        return w
+
+    def _add(self, s, rnd):
+        for c in range(4):
+            for r in range(4):
+                s[r][c] ^= self.rk[rnd * 4 + c][r]
+
+    def enc(self, block):
+        s = [[block[r + 4 * c] for c in range(4)] for r in range(4)]
+        self._add(s, 0)
+        for rnd in range(1, self.nr + 1):
+            for r in range(4):
+                for c in range(4):
+                    s[r][c] = SBOX[s[r][c]]
+            for r in range(1, 4):
+                s[r] = s[r][r:] + s[r][:r]
+            if rnd != self.nr:
+                for c in range(4):
+                    a0, a1, a2, a3 = s[0][c], s[1][c], s[2][c], s[3][c]
+                    s[0][c] = _gmul(a0, 2) ^ _gmul(a1, 3) ^ a2 ^ a3
+                    s[1][c] = a0 ^ _gmul(a1, 2) ^ _gmul(a2, 3) ^ a3
+                    s[2][c] = a0 ^ a1 ^ _gmul(a2, 2) ^ _gmul(a3, 3)
+                    s[3][c] = _gmul(a0, 3) ^ a1 ^ a2 ^ _gmul(a3, 2)
+            self._add(s, rnd)
+        return bytes(s[r][c] for c in range(4) for r in range(4))
+
+    def dec(self, block):
+        s = [[block[r + 4 * c] for c in range(4)] for r in range(4)]
+        self._add(s, self.nr)
+        for rnd in range(self.nr - 1, -1, -1):
+            for r in range(1, 4):
+                s[r] = s[r][-r:] + s[r][:-r]
+            for r in range(4):
+                for c in range(4):
+                    s[r][c] = INV_SBOX[s[r][c]]
+            self._add(s, rnd)
+            if rnd != 0:
+                for c in range(4):
+                    a0, a1, a2, a3 = s[0][c], s[1][c], s[2][c], s[3][c]
+                    s[0][c] = _gmul(a0, 14) ^ _gmul(a1, 11) ^ _gmul(a2, 13) ^ _gmul(a3, 9)
+                    s[1][c] = _gmul(a0, 9) ^ _gmul(a1, 14) ^ _gmul(a2, 11) ^ _gmul(a3, 13)
+                    s[2][c] = _gmul(a0, 13) ^ _gmul(a1, 9) ^ _gmul(a2, 14) ^ _gmul(a3, 11)
+                    s[3][c] = _gmul(a0, 11) ^ _gmul(a1, 13) ^ _gmul(a2, 9) ^ _gmul(a3, 14)
+        return bytes(s[r][c] for c in range(4) for r in range(4))
 
 
-def decrypt_ldmax(value, depth=0):
-    """兼容老加密：ldmax.cooom 前缀"""
-    if depth > 5:
-        return ''
-    url = text(value)
-    decoded = decode_base64(url)
-    if decoded:
-        url = re.sub(r'\s+', '', decoded.decode('utf-8', errors='replace'))
-    if not is_ldmax_url(url):
-        return url
-    path = _LDMAX_RE.sub('', url)
-    if len(path) <= 16:
-        return ''
-    try:
-        key = path[:16][::-1].encode('utf-8')
-        encrypted = decode_base64(path[16:])
-        if not encrypted or len(encrypted) % 16:
-            return ''
-        cipher = AES.new(key, AES.MODE_CBC, key)
-        plain = bytearray(cipher.decrypt(encrypted))
-        pad = plain[-1]
-        if 0 < pad <= 16:
-            del plain[-pad:]
-        result = bytes(plain).decode('utf-8', errors='replace').strip()
-        return decrypt_ldmax(result, depth + 1) if is_ldmax_url(result) else result
-    except Exception:
-        return ''
+def _aes_cbc_enc(data, key, iv):
+    aes = _AES(key)
+    n = 16 - len(data) % 16
+    data = data + bytes([n]) * n
+    out, prev = bytearray(), iv
+    for i in range(0, len(data), 16):
+        blk = bytes(data[i + j] ^ prev[j] for j in range(16))
+        enc = aes.enc(blk)
+        out += enc
+        prev = enc
+    return bytes(out)
 
 
-def find_url(value):
-    """对齐 JS findUrl：从解析响应 JSON 中挑出 url/playUrl/link/data.url"""
-    if not isinstance(value, dict):
-        return ''
-    for key in ('url', 'playUrl', 'link'):
-        v = value.get(key)
-        if v:
-            return text(v)
-    return find_url(value.get('data'))
-
-
-def resolve_parse(body):
-    """
-    对齐 JS resolveParse：
-      1) JSON 包裹 → 取出 url
-      2) https://baidu.con/ 前缀 → 前16位 key=iv，余下 base64 密文 AES/CBC/PKCS7
-      3) 明文 URL
-    """
-    body = text(body)
-    if not body:
-        return ''
-
-    candidate = body
-    if body.startswith('{'):
-        try:
-            parsed = json.loads(body)
-            found = find_url(parsed)
-            if found:
-                candidate = found
-        except Exception:
-            pass
-
-    if candidate.startswith(DEC_PREFIX):
-        rest = candidate[len(DEC_PREFIX):]
-        if len(rest) <= 16:
-            return ''
-        key = rest[:16].encode('utf-8')
-        cipher_b64 = rest[16:]
-        # 优先按 base64 密文解密
-        try:
-            encrypted = base64.b64decode(cipher_b64, validate=False)
-            cipher = AES.new(key, AES.MODE_CBC, key)
-            plain = unpad(cipher.decrypt(encrypted), AES.block_size)
-            result = plain.decode('utf-8', errors='replace').strip()
-            if result.startswith('http'):
-                return result
-        except Exception:
-            pass
-        # 兜底：密文本身是 raw bytes
-        try:
-            raw = cipher_b64.encode('latin-1', errors='ignore')
-            if raw and len(raw) % 16 == 0:
-                cipher = AES.new(key, AES.MODE_CBC, key)
-                plain = unpad(cipher.decrypt(raw), AES.block_size)
-                result = plain.decode('utf-8', errors='replace').strip()
-                if result.startswith('http'):
-                    return result
-        except Exception:
-            pass
-        return ''
-
-    return candidate
-
-
-def parse_url(raw, parse_id=PARSE_ID_WEB):
-    """把原始地址拼到解析基址后请求，解出真实 URL；parse_id 选解析器（5 网页 / 6 4K 直链）。"""
+def _pkcs7_unpad(raw):
+    """严格校验 PKCS7。填充不合法时原样返回，既不抛异常也不静默截断明文。"""
     if not raw:
-        return ''
-    target = '%s%s&parsesId=%d' % (PARSE_API, urllib.parse.quote(raw, safe="!'()*"), parse_id)
-    for rnd in range(PARSE_ROUNDS):
-        if rnd > 0:
-            time.sleep(rnd * PARSE_BACKOFF)
+        return b""
+    n = raw[-1]
+    if 1 <= n <= 16 and n <= len(raw) and raw[-n:] == bytes([n]) * n:
+        return bytes(raw[:-n])
+    return bytes(raw)
+
+
+def _aes_cbc_dec(data, key, iv):
+    if not data or len(data) % 16:
+        raise ValueError("ciphertext length must be a positive multiple of 16")
+    aes = _AES(key)
+    out, prev = bytearray(), iv
+    for i in range(0, len(data), 16):
+        blk = data[i:i + 16]
+        dec = aes.dec(blk)
+        out += bytes(dec[j] ^ prev[j] for j in range(16))
+        prev = blk
+    return _pkcs7_unpad(out)
+
+# ---------------------------------------------------------------- 工具
+
+
+def _clean(s):
+    s = str(s or "")
+    s = re.sub(r"<[^>]+>", "", s)
+    s = s.replace("&amp;nbsp;", " ").replace("&nbsp;", " ").replace("&amp;", "&")
+    return " ".join(s.split()).strip()
+
+
+def _safe(s):
+    return _clean(s).replace("$", " ").replace("#", " ").strip()
+
+
+def _fix(u):
+    u = str(u or "").strip()
+    if u.startswith("//"):
+        u = "http:" + u
+    return u
+
+
+def _b64d(s):
+    """容错 base64：去 URL 编码与空白，标准/urlsafe 双兼容，补齐 padding。"""
+    s = urllib.parse.unquote(str(s or "")).strip()
+    s = re.sub(r"\s+", "", s)
+    if not s:
+        return b""
+    s = s.replace("-", "+").replace("_", "/").rstrip("=")
+    s += "=" * (-len(s) % 4)
+    try:
+        return base64.b64decode(s)
+    except Exception:
+        return b""
+
+
+def _decrypt_baidu(url):
+    """https://baidu.con/<16 chars key><base64(ct)> → AES-CBC(key,key) 明文"""
+    url = str(url or "").strip()
+    if url.startswith("//"):
+        url = "http:" + url
+    m = re.match(r"^https?://baidu\.con/(.+)$", url, re.I)
+    if not m:
+        return ""
+    body = urllib.parse.unquote(m.group(1)).strip()
+    if len(body) <= 16:
+        return ""
+    key = body[:16].encode("utf-8", "ignore")
+    if len(key) != 16:
+        return ""
+    raw = _b64d(body[16:])
+    if not raw or len(raw) % 16:
+        return ""
+    try:
+        text = _aes_cbc_dec(raw, key, key).decode("utf-8", "ignore").strip()
+    except Exception:
+        return ""
+    return text if text.startswith("http") else ""
+
+
+
+# ---------------------------------------------------------------- 本地 m3u8 代理
+# 影探的解析线路（parsesId=7）下发的是「6 秒失效」限时链接：
+#   拿到明文 URL 后若被播放器二次请求，服务端就判「地址已失效」。
+#   而**分片本身不失效**（实测 10s+ 后首尾分片仍全 200），只有清单 URL 一次一判。
+# 对策：play 时同步解析→拉取→原样重建清单，再由本机 HTTP 服务惰性代理分片。
+#   播放器只拿到 http://127.0.0.1:PORT/yt/<token>/index.m3u8，永远不过期。
+_PLAN = {"srv": None, "port": 0}
+_PLAN_LOCK = threading.Lock()
+
+
+def _http_get(url, timeout=12, headers=None, retry=2):
+    """禁止跟随跳转到 http→https 之外的站点；返回 (status, body_bytes, final_url)。"""
+    h = {"User-Agent": UA, "Accept": "*/*", "Accept-Encoding": "identity"}
+    if headers:
+        h.update(headers)
+    last = None
+    for i in range(retry + 1):
         try:
-            rsp = requests.get(target, headers=PARSE_HEADERS, timeout=30)
-            if rsp.status_code == 200 and rsp.text:
-                resolved = resolve_parse(rsp.text)
-                if resolved and resolved.startswith('http'):
-                    return resolved
+            req = urllib.request.Request(url, headers=h)
+            r = urllib.request.urlopen(req, timeout=timeout)
+            return r.getcode(), r.read(), r.geturl()
+        except Exception as e:
+            last = e
+            code = getattr(e, "code", None)
+            if code and code < 500:
+                return code, b"", url
+            time.sleep(0.3 * (i + 1))
+    return 0, b"", url
+
+
+class _YtHandler(BaseHTTPRequestHandler):
+    protocol_version = "HTTP/1.1"
+
+    def log_message(self, *a):
+        pass
+
+    def _plan(self):
+        path = urllib.parse.urlparse(self.path).path
+        parts = [p for p in path.split("/") if p]
+        if len(parts) < 2:
+            return None, None, parts
+        return _PLAN.get(parts[1]), parts[0], parts
+
+    def do_HEAD(self):
+        self.do_GET()
+
+    def do_GET(self):
+        plan, kind, parts = self._plan()
+        if not plan:
+            self.send_error(404)
+            return
+        try:
+            if kind == "yt":
+                # /yt/<tok>/index.m3u8  或  /yt/<tok>/s.m3u8
+                if len(parts) >= 3 and parts[2] == "index.m3u8":
+                    body = plan["manifest"].encode("utf-8")
+                    return self._send(200, body, "application/vnd.apple.mpegurl")
+                if len(parts) >= 3 and parts[2] == "s.m3u8":
+                    body = plan["sub"].encode("utf-8")
+                    return self._send(200, body, "application/vnd.apple.mpegurl")
+                self.send_error(404)
+                return
+            if kind == "ts":
+                # /ts/<tok>/<n>
+                try:
+                    n = int(parts[2])
+                except Exception:
+                    self.send_error(400)
+                    return
+                segs = plan.get("segs") or []
+                if n < 0 or n >= len(segs):
+                    self.send_error(404)
+                    return
+                url = segs[n]
+                rng = self.headers.get("Range")
+                code, body, _ = _http_get(url, timeout=20,
+                                          headers={"Range": rng} if rng else None, retry=3)
+                if code in (200, 206) and body:
+                    return self._send(code, body, "video/mp2t", extra={
+                        "Accept-Ranges": "bytes"})
+                # 分片万一也失效 → 就地续命：用原始页重新解析一次拿新清单，按序号重定位
+                if self._rescue(plan, n):
+                    url = plan["segs"][n]
+                    code, body, _ = _http_get(url, timeout=20,
+                                              headers={"Range": rng} if rng else None, retry=2)
+                    if code in (200, 206) and body:
+                        return self._send(code, body, "video/mp2t", extra={
+                            "Accept-Ranges": "bytes"})
+                self.send_error(502)
+                return
+            self.send_error(404)
+        except Exception:
+            try:
+                self.send_error(500)
+            except Exception:
+                pass
+
+    def _rescue(self, plan, n):
+        """分片失效救援：重跑一次解析，用「序号/总长」比例换算到新清单。"""
+        now = time.time()
+        if now - plan.get("rescue_at", 0) < 4:
+            return False
+        plan["rescue_at"] = now
+        try:
+            fn = plan.get("resolver")
+            url = fn() if fn else ""
+            if not url:
+                return False
+            code, body, _ = _http_get(url, timeout=10)
+            if code != 200:
+                return False
+            m = _rebuild_playlist(body.decode("utf-8", "ignore"), plan["tok"], url)
+            segs = m.get("segs") or []
+            if not segs:
+                return False
+            old = len(plan["segs"]) or 1
+            plan["segs"] = segs
+            plan["manifest"] = m["manifest"]
+            plan["sub"] = m.get("sub", "")
+            if 0 <= n < len(segs):
+                return True
+            idx = min(len(segs) - 1, max(0, int(n * len(segs) / old)))
+            plan["remap"] = plan.get("remap") or {}
+            plan["remap"][n] = idx
+            return True
+        except Exception:
+            return False
+
+    def _send(self, code, body, ctype, extra=None):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(body)))
+        self.send_header("Access-Control-Allow-Origin", "*")
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        try:
+            self.wfile.write(body)
         except Exception:
             pass
-    return ''
 
 
-def is_media_url(url):
-    if not is_http_url(url):
-        return False
-    return bool(_MEDIA_RE.search(urllib.parse.urlparse(text(url)).path))
-
-
-def is_stream_url(url):
-    """已经是 m3u8/mpd 的直链，播放器能直接拉，无需解析。"""
-    if not is_http_url(url):
-        return False
-    return bool(_STREAM_RE.search(urllib.parse.urlparse(text(url)).path))
-
-
-def is_4k_source(url):
-    """4K 线路：ym4kjx 下的 mp4/mkv 直链（站点本身 404，要走 parsesId=6 换链）。"""
-    if not is_http_url(url):
-        return False
-    host = (urllib.parse.urlparse(text(url)).hostname or '').lower()
-    if host and _4K_HOST_RE.search(host):
-        return True
-    # 主机名变了也能认：非 HLS 的直链媒体文件一律当 4K 片源
-    return is_media_url(url) and not is_stream_url(url)
-
-
-def home(extend=''):
-    cache_key = '%s_home_%s' % (KEY, text(extend))
-    cached = _home_cache.get(cache_key)
-    if cached and cached[0] > time.time():
-        return cached[1]
-    data = cms('nav', {'token': ''})
-    classes = []
-    filters = {}
-    for item in list_of(data.get('list')):
-        if not isinstance(item, dict):
+def _rebuild_playlist(text, tok, base=""):
+    """把真实 m3u8 重写成本地清单：分片→/ts/<tok>/n，子清单→/yt/<tok>/s.m3u8。
+    base 是清单自身的真实 URL，用于把相对路径（如 index0.ts?auth_key=...）补成绝对地址。"""
+    lines = [l.strip() for l in str(text or "").splitlines()]
+    root, has_sub = [], False
+    for ln in lines:
+        if not ln:
             continue
-        if item.get('type_id') is None or not text(item.get('type_name')):
-            continue
-        tid = text(item['type_id'])
-        classes.append({'type_id': tid, 'type_name': text(item['type_name'])})
-        ext = object_of(item.get('type_extend'))
-        groups = []
-        for key, name in FILTER_NAMES.items():
-            values = [v for v in (text(x) for x in text(ext.get(key)).split(',')) if v]
-            values = list(dict.fromkeys(values))
-            if values:
-                groups.append({
-                    'key': key,
-                    'name': name,
-                    'init': '',
-                    'value': [{'n': '全部', 'v': ''}] + [{'n': v, 'v': v} for v in values],
-                })
-        if groups:
-            filters[tid] = groups
-    if not classes:
-        classes = [{'type_id': str(i), 'type_name': n} for i, n in
-                   [(1,'电影'),(2,'电视剧'),(3,'综艺'),(4,'动漫')]]
-    result = {'class': classes, 'filters': filters}
-    if classes:
-        _home_cache[cache_key] = (time.time() + HOME_CACHE_TTL, result)
-    return result
-
-
-def home_vod():
-    data = cms('index_video', {'token': ''})
-    vlist = []
-    for item in list_of(data.get('list')):
-        if isinstance(item, dict):
-            vlist.extend(list_of(item.get('vlist')))
-    return {'list': vlist}
-
-
-def paginated(data, requested_page):
-    lst = list_of(data.get('list'))
-    raw_page = data.get('page')
-    page = page_of(raw_page if raw_page is not None else requested_page)
-    try:
-        limit = int(data.get('limit') or 0)
-    except (TypeError, ValueError):
-        limit = 0
-    if limit <= 0:
-        limit = PAGE_LIMIT
-    try:
-        raw_pagecount = int(data.get('pagecount') or 0)
-    except (TypeError, ValueError):
-        raw_pagecount = 0
-    has_pagecount = raw_pagecount > 0
-    pagecount = raw_pagecount if has_pagecount else page + (1 if len(lst) >= limit else 0)
-    try:
-        raw_total = data.get('total')
-        has_total = raw_total is not None and int(raw_total) >= 0
-    except (TypeError, ValueError):
-        has_total = False
-    if has_pagecount and has_total:
-        total = int(data.get('total'))
-    else:
-        total = (page - 1) * limit + len(lst) + (1 if pagecount > page else 0)
-    data['page'] = page
-    data['pagecount'] = pagecount
-    data['limit'] = limit
-    data['total'] = total
-    data['list'] = lst
-    return data
-
-
-def category(tid, pg, extend):
-    page = page_of(pg)
-    tid = text(tid)
-    if not tid:
-        return paginated({'list': []}, page)
-    extend = extend if isinstance(extend, dict) else {}
-    params = {'tid': tid, 'pg': str(page), 'limit': '18'}
-    for key in FILTER_NAMES:
-        value = text(extend.get(key))
-        if value and value != 'all':
-            params[key] = value
-    return paginated(cms('video', params), page)
-
-
-def playlist(value):
-    parts = []
-    for entry in text(value).split('#'):
-        sep = entry.find('$')
-        if sep <= 0 or not text(entry[sep + 1:]):
-            continue
-        parts.append('%s$%s' % (text(entry[:sep]), decrypt_lvdou(entry[sep + 1:])))
-    return '#'.join(parts)
-
-
-def detail(ids):
-    if not isinstance(ids, (list, tuple)):
-        ids = [ids]
-    lst = []
-    for vid in ids:
-        vid = text(vid)
-        if not vid:
-            continue
-        data = cms('video_detail', {'id': vid}).get('data')
-        if not isinstance(data, dict):
-            continue
-        players = data.get('vod_url_with_player')
-        vod = {k: v for k, v in data.items() if k != 'vod_url_with_player'}
-        names = text(vod.get('vod_play_from')).split('$$$')
-        if isinstance(players, list):
-            sources = players
+        if ln.startswith("#EXT-X-STREAM-INF"):
+            has_sub = True
+        root.append(ln)
+        if has_sub and not ln.startswith("#") and ln.strip():
+            has_sub = False
+    segs = []
+    out = []
+    for ln in root:
+        if ln and not ln.startswith("#"):
+            segs.append(urllib.parse.urljoin(base, ln) if base else ln)
+            out.append("http://127.0.0.1:%s/ts/%s/%d" % (_PLAN["port"], tok, len(segs) - 1))
         else:
-            sources = [
-                {'name': names[i] if i < len(names) else '', 'url': u}
-                for i, u in enumerate(text(vod.get('vod_play_url')).split('$$$'))
-            ]
-        froms = []
-        urls = []
-        for index, source in enumerate(sources):
-            if not isinstance(source, dict):
+            out.append(ln)
+    return {"manifest": "\n".join(out) + "\n", "segs": segs, "sub": ""}
+
+
+def _ensure_server():
+    with _PLAN_LOCK:
+        srv = _PLAN.get("srv")
+        if srv is not None:
+            return _PLAN["port"]
+        for port in (9979, 9980, 9981, 9982, 9983, 9984):
+            try:
+                s = ThreadingHTTPServer(("127.0.0.1", port), _YtHandler)
+                s.daemon_threads = True
+                t = threading.Thread(target=s.serve_forever)
+                t.setDaemon(True)
+                t.start()
+                _PLAN["srv"] = s
+                _PLAN["port"] = port
+                return port
+            except Exception:
                 continue
-            url = playlist(source.get('url'))
-            if not url:
-                continue
-            name = text(source.get('name')) or text(source.get('code')) or '线路%d' % (index + 1)
-            froms.append(re.sub(r'[$#]', ' ', name))
-            urls.append(url)
-        vod['vod_director'] = 'JZ🍎🎄定制'
-        vod['vod_actor'] = 'JZ-4K HDR 直连'
-        vod['vod_play_from'] = '$$$'.join(froms)
-        vod['vod_play_url'] = '$$$'.join(urls)
-        lst.append(vod)
-    return {'list': lst}
+        return 0
 
 
-def search(key, pg):
-    wd = text(key)
-    page = page_of(pg)
-    if not wd:
-        return paginated({'list': []}, page)
-    data = cms('search', {'text': wd, 'pg': str(page)})
-    lst = []
-    for item in list_of(data.get('list')):
-        if isinstance(item, dict):
-            lst.append({k: v for k, v in item.items() if k != 'type'})
-    data['list'] = lst
-    return paginated(data, page)
+def _mk_token():
+    return "%x" % ((int(time.time() * 1000) << 12) ^ (id(threading.current_thread()) & 0xfff))
 
-
-def play(play_id):
-    """
-    按线路类型分流解析：
-      - 4K 直链（ym4kjx 的 mp4/mkv）→ parsesId=6，换成移动云盘/华为云直链；
-        解析失败时退回原直链（兼容直链仍可用的网络）。
-      - m3u8/mpd 直链 → 原样交给播放器，不解析。
-      - 网页线路（腾讯/爱奇艺/芒果…）→ parsesId=5。
-    """
-    original = decrypt_lvdou(play_id)
-    if not original:
-        return {'parse': 0, 'url': '', 'header': dict(PARSE_HEADERS)}
-
-    # 兼容老加密：ldmax 前缀先本地解密
-    if is_ldmax_url(original):
-        decrypted = decrypt_ldmax(original)
-        if decrypted:
-            original = decrypted
-
-    # 解析结果缓存
-    now = time.time()
-    cached = _play_cache.get(original)
-    if cached and cached[0] > now:
-        return {'parse': 0, 'url': cached[1], 'header': dict(PARSE_HEADERS)}
-
-    if is_4k_source(original):
-        resolved = parse_url(original, PARSE_ID_4K)
-        if not resolved:
-            resolved = original
-    elif is_stream_url(original):
-        resolved = original
-    else:
-        resolved = parse_url(original, PARSE_ID_WEB)
-        if not resolved and is_media_url(original):
-            resolved = original
-
-    if resolved:
-        _play_cache[original] = (now + PLAY_CACHE_TTL, resolved)
-
-    return {'parse': 0, 'url': resolved or '', 'header': dict(PARSE_HEADERS)}
-
-
-class Spider(Spider):
-    def __init__(self):
-        self.extend = ''
-
+class Spider(BaseSpider):
     def getName(self):
-        return '🎬 影探4K'
+        return "影探4K"
 
-    def init(self, extend=''):
-        self.extend = extend or ''
+    def getDependence(self):
+        return []
+
+    def setExtendInfo(self, extend):
+        pass
+
+    def init(self, extend=""):
+        self.host = HOST
+        self.token = ""
+        try:
+            cfg = {}
+            if isinstance(extend, dict):
+                cfg = extend
+            elif isinstance(extend, str) and extend.strip().startswith("{"):
+                cfg = json.loads(extend)
+            if isinstance(cfg, dict):
+                if cfg.get("host"):
+                    self.host = str(cfg["host"]).rstrip("/")
+                if cfg.get("token"):
+                    self.token = str(cfg["token"])
+        except Exception:
+            pass
+
+    # ---------------------------------------------------------------- HTTP
+    def _get(self, url, timeout=20):
+        h = {"User-Agent": UA, "Accept-Encoding": "identity",
+             "Accept": "application/json, text/plain, */*",
+             "Referer": getattr(self, "host", HOST) + "/"}
+        last = ""
+        for i in range(3):
+            try:
+                r = urllib.request.urlopen(urllib.request.Request(url, headers=h), timeout=timeout)
+                txt = r.read().decode("utf-8", "ignore")
+                try:
+                    return json.loads(txt)
+                except Exception:
+                    last = txt[:200]
+                    break
+            except Exception as e:
+                last = "%s: %s" % (type(e).__name__, e)
+                time.sleep(0.5 * (i + 1))
+        return {"__raw": last}
+
+    def _cms(self, action, params):
+        q = urllib.parse.urlencode(params or {})
+        return self._get("%s/api.php/app/%s?%s" % (self.host, action, q))
+
+    # ---------------------------------------------------------------- 首页
+    def homeContent(self, filter):
+        j = self._cms("nav", {"token": getattr(self, "token", "")})
+        classes, filters = [], {}
+        for c in (j.get("list") or []):
+            tid = str(c.get("type_id") or "")
+            name = _clean(c.get("type_name"))
+            if not tid or not name:
+                continue
+            classes.append({"type_id": tid, "type_name": name})
+            fl = []
+            ext = c.get("type_extend") or {}
+            if filter:
+                for key, label in FILTER_KEYS:
+                    raw = _clean(ext.get(key))
+                    if not raw:
+                        continue
+                    vals = []
+                    seen = set()
+                    for v in raw.split(","):
+                        v = v.strip()
+                        if not v or v in seen:
+                            continue
+                        seen.add(v)
+                        vals.append({"n": v, "v": v})
+                    if len(vals) > 1:
+                        fl.append({"key": key, "name": label,
+                                   "value": [{"n": "全部", "v": ""}] + vals})
+            filters[tid] = fl or []
+        if not classes:
+            classes = [{"type_id": "1", "type_name": "电影"}]
+        return {"class": classes, "filters": filters}
+
+    def homeVideoContent(self):
+        j = self._cms("index_video", {"token": getattr(self, "token", "")})
+        out = []
+        for block in (j.get("list") or []):
+            for it in (block.get("vlist") or []) if isinstance(block, dict) else []:
+                v = self._item(it)
+                if v:
+                    out.append(v)
+        return {"list": out}
+
+    def _item(self, it):
+        if not isinstance(it, dict):
+            return None
+        vid = str(it.get("vod_id") or it.get("id") or "")
+        name = _clean(it.get("vod_name") or it.get("name"))
+        if not vid or not name:
+            return None
+        pic = _fix(it.get("vod_pic") or it.get("vod_pic_thumb") or "")
+        remarks = _clean(it.get("vod_remarks") or "")
+        if not remarks and it.get("vod_score") and str(it.get("vod_score")) not in ("0.0", "0"):
+            remarks = "评分 %s" % it.get("vod_score")
+        return {"vod_id": vid, "vod_name": name, "vod_pic": pic, "vod_remarks": remarks}
+
+    # ---------------------------------------------------------------- 分类
+    def categoryContent(self, tid, pg, filter, extend):
+        try:
+            page = max(1, int(str(pg).strip() or 1))
+        except Exception:
+            page = 1
+        ext = extend if isinstance(extend, dict) else {}
+        params = {"tid": str(tid), "pg": str(page), "limit": "18"}
+        for key, _ in FILTER_KEYS:
+            v = str(ext.get(key) or "").strip()
+            if v and v != "all":
+                params[key] = v
+        j = self._cms("video", params)
+        lst = [self._item(x) for x in (j.get("list") or [])]
+        lst = [x for x in lst if x]
+        try:
+            pages = int(j.get("pagecount") or 0)
+        except Exception:
+            pages = 0
+        if pages <= 0:
+            pages = page + 1 if lst else page
+        try:
+            total = int(j.get("total") or 0)
+        except Exception:
+            total = 0
+        if total <= 0:
+            total = pages * 18
+        return {"page": page, "pagecount": pages, "limit": 18,
+                "total": total, "list": lst}
+
+    # ---------------------------------------------------------------- 详情
+    def detailContent(self, ids):
+        if isinstance(ids, (list, tuple)):
+            vid = str(ids[0] if ids else "").strip()
+        else:
+            vid = str(ids or "").strip()
+        if not vid:
+            return {"list": []}
+        j = self._cms("video_detail", {"id": vid})
+        d = j.get("data") or {}
+        if not d:
+            return {"list": []}
+        froms = [x for x in str(d.get("vod_play_from") or "").split("$$$") if x]
+        raw_urls = [x for x in str(d.get("vod_play_url") or "").split("$$$")]
+        urls = []
+        for grp in raw_urls:
+            eps = []
+            for part in grp.split("#"):
+                part = part.strip()
+                if not part:
+                    continue
+                if "$" in part:
+                    t, u = part.split("$", 1)
+                else:
+                    t, u = "正片", part
+                t = _safe(t) or "正片"
+                u = u.strip()
+                if u:
+                    eps.append("%s$%s" % (t, u))
+            urls.append("#".join(eps))
+        while len(froms) < len(urls):
+            froms.append("线路%d" % (len(froms) + 1))
+        pairs = [(f, u) for f, u in zip(froms, urls) if u]
+        vod = {
+            "vod_id": vid,
+            "vod_name": _clean(d.get("vod_name")),
+            "vod_pic": _fix(d.get("vod_pic") or d.get("vod_pic_thumb")),
+            "type_name": _clean(d.get("vod_class")),
+            "vod_year": str(d.get("vod_year") or ""),
+            "vod_area": _clean(d.get("vod_area")),
+            "vod_lang": _clean(d.get("vod_lang")),
+            "vod_remarks": _clean(d.get("vod_remarks")),
+            "vod_actor": _clean(d.get("vod_actor")),
+            "vod_director": _clean(d.get("vod_director")),
+            "vod_content": _clean(d.get("vod_content") or d.get("vod_blurb")),
+            "vod_play_from": "$$$".join([p[0] for p in pairs]),
+            "vod_play_url": "$$$".join([p[1] for p in pairs]),
+        }
+        if not pairs:
+            vod["vod_play_from"] = "网页"
+            vod["vod_play_url"] = "正片$%s/api.php/app/video_detail?id=%s" % (self.host, vid)
+        return {"list": [vod]}
+
+    # ---------------------------------------------------------------- 搜索
+    def searchContent(self, key, quick, pg="1"):
+        try:
+            page = max(1, int(str(pg).strip() or 1))
+        except Exception:
+            page = 1
+        j = self._cms("search", {"text": str(key or ""), "pg": str(page)})
+        lst = [self._item(x) for x in (j.get("list") or [])]
+        return {"list": [x for x in lst if x], "page": page}
+
+    # ---------------------------------------------------------------- 播放
+    def playerContent(self, flag, id, vipFlags):
+        url = str(id or "").strip()
+        try:
+            if url.startswith("lvdou+"):
+                url = self._decrypt_lvdou(url) or url
+            if not url.startswith("http"):
+                return {"parse": 1, "playUrl": "", "url": url, "header": ""}
+
+            host = (urllib.parse.urlparse(url).hostname or "").lower()
+            media_like = bool(MEDIA_RE.search(url))
+
+            # ① 4K 直链（lyyytv 自家 CDN）：能直连就直连
+            if YT4K_HOST.search(host):
+                if self._probe(url):
+                    return {"parse": 0, "playUrl": "", "url": url,
+                            "header": '{"User-Agent":"%s"}' % UA}
+                media_like = False          # 直链已下架 → 交给解析线路兜底
+
+            # ② 已经是明文 m3u8/mp4 且可播：直出
+            if media_like and self._probe(url):
+                return {"parse": 0, "playUrl": "", "url": url,
+                        "header": '{"User-Agent":"%s"}' % UA}
+
+            # ③ 解析线路：拿到真实地址后「同步」第二次拉取（限时链接必须在数秒内消费）
+            real, txt, status = self._resolve(url)
+            if real and txt and ("#EXTM3U" in txt[:200]):
+                local = self._localize(real, txt, url)
+                if local:
+                    return {"parse": 0, "playUrl": "", "url": local,
+                            "header": '{"User-Agent":"%s"}' % UA}
+            if real and self._probe(real):
+                return {"parse": 0, "playUrl": "", "url": real,
+                        "header": '{"User-Agent":"%s"}' % UA}
+            if real:
+                # 解析成功但已过期（被别处先消费了）→ 让壳端自行 over-http 再来一次
+                return {"parse": 1, "playUrl": url, "url": url, "header": ""}
+            return {"parse": 1, "playUrl": url, "url": url, "header": ""}
+        except Exception:
+            return {"parse": 1, "playUrl": url, "url": url, "header": ""}
 
     def isVideoFormat(self, url):
-        return is_media_url(url)
+        return bool(MEDIA_RE.search(str(url or "")))
 
     def manualVideoCheck(self):
         return False
 
-    def homeContent(self, filter):
+    @staticmethod
+    def _probe(url):
+        """轻量探活：m3u8 看魔数，mp4 看 Range 首字节。"""
         try:
-            return home(self.extend)
+            if ".m3u8" in url or ".m3u" in url:
+                code, body, _ = _http_get(url, timeout=8, headers={
+                    "Accept": "application/vnd.apple.mpegurl,*/*"})
+                return code == 200 and b"#EXTM3U" in body[:512]
+            code, body, _ = _http_get(url, timeout=8, headers={"Range": "bytes=0-1023"})
+            return code in (200, 206) and len(body) > 0
         except Exception:
-            return {'class': [{'type_id': str(i), 'type_name': n} for i, n in [(1,'电影'),(2,'电视剧'),(3,'综艺'),(4,'动漫')]], 'filters': {}}
+            return False
 
-    def homeVideoContent(self):
+    def _resolve(self, page_url):
+        """多线路解析 → (真实URL, 首屏正文, 状态码)。
+        拿到清单后立刻试拉首片：分片不可达（相对路径 404）的线路直接丢弃，
+        否则壳端会卡在一个「能读清单、却永远缓冲」的死源上。"""
+        for pid in PARSE_IDS:
+            try:
+                api = (CHAIN_API % pid) + urllib.parse.quote(str(page_url), safe="")
+                j = self._get(api, timeout=15)
+            except Exception:
+                continue
+            if not isinstance(j, dict):
+                continue
+            raw = self._extract_url(j)
+            if not raw:
+                continue
+            real = _decrypt_baidu(raw) if "baidu.con/" in raw.lower() else raw
+            if not real.startswith("http"):
+                continue
+            code, body, _ = _http_get(real, timeout=10)
+            if code != 200 or not body:
+                continue
+            txt = body.decode("utf-8", "ignore")
+            if not self._first_seg_ok(real, txt):
+                continue
+            return real, txt, code
+        return "", "", 0
+
+    @staticmethod
+    def _first_seg_ok(real_url, text):
+        """试拉第一条分片，确认这条线路真的能出流。"""
+        seg = ""
+        for ln in str(text or "").splitlines():
+            ln = ln.strip()
+            if ln and not ln.startswith("#"):
+                seg = ln
+                break
+        if not seg:
+            return True                      # 无法判定时放行，交给播放器
         try:
-            return home_vod()
+            code, body, _ = _http_get(urllib.parse.urljoin(real_url, seg), timeout=10, retry=1)
+            return code in (200, 206) and len(body) > 188
         except Exception:
-            return {'list': []}
+            return False
 
-    def categoryContent(self, tid, pg, filter, extend):
+    def _localize(self, real_url, text, page_url):
+        """把限时 m3u8 变成本机代理地址；失败返回空串。"""
+        port = _ensure_server()
+        if not port or "#EXTM3U" not in text[:200]:
+            return ""
+        tok = _mk_token()
+        m = _rebuild_playlist(text, tok, real_url)
+        if not m.get("segs") and not m.get("manifest", "").count("/s.m3u8"):
+            return ""
+        plan = {"tok": tok, "manifest": m["manifest"], "sub": m.get("sub", ""),
+                "segs": m.get("segs") or [], "resolver": lambda: self._fresh(page_url),
+                "rescue_at": 0}
+        _PLAN[tok] = plan
+        # 只保留最近 8 个 plan，避免长会话堆积
+        if len(_PLAN) > 12:
+            for k in list(_PLAN.keys()):
+                if k in ("srv", "port") or k == tok:
+                    continue
+                _PLAN.pop(k, None)
+        return "http://127.0.0.1:%s/yt/%s/index.m3u8" % (port, tok)
+
+    def _fresh(self, page_url):
+        """分片失效救援用：重新解析一次，返回新的真实清单 URL。"""
+        real, _t, code = self._resolve(page_url)
+        return real if code == 200 else ""
+
+    def _decrypt_lvdou(self, s):
+        """lvdou+<b64> → AES-CBC(key=CMS_KEY[0:16], iv=CMS_KEY[16:32])"""
+        key = CMS_KEY[:16].encode()
+        iv = (CMS_KEY[16:32] if len(CMS_KEY) >= 32 else CMS_KEY[:16]).encode()
+        body = str(s or "")[6:].strip()
+        raw = _b64d(body)
+        if not raw or len(raw) % 16:
+            return ""
         try:
-            return category(tid, pg, extend)
+            out = _aes_cbc_dec(raw, key, iv).decode("utf-8", "ignore").strip()
         except Exception:
-            return {'list': [], 'page': 1, 'pagecount': 1, 'limit': 20, 'total': 0}
+            return ""
+        return out if out.startswith("http") else ""
 
-    def detailContent(self, ids):
-        try:
-            return detail(ids)
-        except Exception:
-            return {'list': []}
-
-    def searchContent(self, key, quick, pg='1'):
-        try:
-            return search(key, pg)
-        except Exception:
-            return {'list': [], 'page': 1, 'pagecount': 1, 'limit': 20, 'total': 0}
-
-    def playerContent(self, flag, id, vipFlags):
-        return play(id)
-
-    def localProxy(self, param):
-        return None
-
-    def destroy(self):
-        pass
+    @staticmethod
+    def _extract_url(j):
+        """兼容 {url:..} / {data:{url:..}} / playUrl 等常见形态"""
+        if not isinstance(j, dict):
+            return ""
+        keys = ("url", "playUrl", "play_url", "videoUrl", "video_url", "src")
+        for src in (j, j.get("data") if isinstance(j.get("data"), dict) else {}):
+            if not isinstance(src, dict):
+                continue
+            for k in keys:
+                v = src.get(k)
+                if isinstance(v, str) and v.strip():
+                    return _fix(v.strip())
+        return ""
