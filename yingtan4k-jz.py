@@ -20,7 +20,7 @@ except ImportError:
 
 KEY = 'yingtan4k'
 HOST = 'http://ytcms.lyyytv.cn'
-HOSTS = ['http://ytcms.lyyytv.cn', 'http://cms.lyyytv.cn']
+HOSTS = ['http://ytcms.lyyytv.cn', 'http://vipcms.lyyytv.cn', 'http://cms-vip.lyyytv.cn', 'http://cms.lyyytv.cn']
 CMS_KEY = 'wP5bvxoc3yv7FoBQENFZuAF0EUYr4LTy'
 
 # 解析接口（fys.lyyytv.cn 放映室）
