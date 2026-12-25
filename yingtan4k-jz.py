@@ -8,8 +8,12 @@ import time
 import urllib.parse
 
 import requests
-from Crypto.Cipher import AES
-from Crypto.Util.Padding import unpad
+try:
+    from Crypto.Cipher import AES
+    from Crypto.Util.Padding import unpad
+except Exception:
+    AES = None
+    unpad = None
 
 try:
     from base.spider import Spider
@@ -140,7 +144,7 @@ def decrypt_lvdou(value):
     original = text(value)
     if not original.startswith('lvdou+'):
         return original
-    if not CMS_KEY:
+    if not CMS_KEY or AES is None:
         return original
     try:
         encrypted = decode_base64(original[6:])
