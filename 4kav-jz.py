@@ -125,17 +125,18 @@ class Spider(Spider):
                 if pick is None and items and not year:
                     pick = items[0]
                 if pick and pick.get("id"):
-                    _c, _f, _h, page = self._fetch(
-                        "https://movie.douban.com/subject/%s/" % pick["id"],
-                        headers={"Referer": "https://movie.douban.com/"}, timeout=6)
-                    for label, attr in (("导演", "director"), ("主演", "actor")):
-                        m = re.search(label + r'</span>:\s*<span[^>]*>(.*?)</span>', page, re.S)
-                        if m:
-                            names = self._clean_text(m.group(1)).replace(" / ", "、")
-                            if attr == "director":
-                                director = names[:60]
-                            else:
-                                actor = "、".join(names.split("、")[:6])[:90]
+                    kind = "tv" if str(pick.get("type") or "") == "tv" else "movie"
+                    _c, _f, _h, body2 = self._fetch(
+                        "https://m.douban.com/rexxar/api/v2/%s/%s/celebrities" % (kind, pick["id"]),
+                        headers={"Referer": "https://m.douban.com/%s/subject/%s/" % (kind, pick["id"])},
+                        timeout=6)
+                    data = json.loads(body2)
+                    dirs = [d.get("name") for d in (data.get("directors") or []) if d.get("name")]
+                    acts = [a.get("name") for a in (data.get("actors") or []) if a.get("name")]
+                    if dirs:
+                        director = "、".join(dirs[:3])[:60]
+                    if acts:
+                        actor = "、".join(acts[:6])[:90]
         except Exception:
             pass
         if not actor and desc:
