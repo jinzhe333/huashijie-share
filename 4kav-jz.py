@@ -127,8 +127,13 @@ class Spider(Spider):
                     if year and iy and abs(int(iy) - int(year)) <= 1:
                         pick = it
                         break
-                if pick is None and items and not year:
-                    pick = items[0]
+                if pick is None and items:
+                    for it in items:
+                        if str(it.get("title") or "") == clean:
+                            pick = it
+                            break
+                    if pick is None and not year:
+                        pick = items[0]
                 if pick and pick.get("id"):
                     kind = "tv" if str(pick.get("type") or "") == "tv" else "movie"
                     _c, _f, _h, body2 = self._fetch(
@@ -152,7 +157,8 @@ class Spider(Spider):
                     cast.append(name)
             if cast:
                 actor = "、".join(cast[:6])
-        cache[key] = (director, actor)
+        if director or actor:
+            cache[key] = (director, actor)
         return director, actor
 
     def _extract_streams(self, html):
