@@ -221,20 +221,20 @@ class Spider(Spider):
 
     def homeContent(self, filter):
         tag_list = [
-            ("tv", "电视剧"),
             ("movie", "电影"),
+            ("tv", "电视剧"),
+            ("tag_guocanju", "国产剧"),
+            ("tag_hanju", "韩剧"),
             ("tag_dongzuo", "动作"),
             ("tag_juqing", "剧情"),
             ("tag_maoxian", "冒险"),
             ("tag_xiju", "喜剧"),
-            ("tag_guocanju", "国产剧"),
-            ("tag_kongbu", "恐怖"),
             ("tag_zhanzheng", "战争"),
+            ("tag_fanzui", "犯罪"),
             ("tag_kehuan", "科幻"),
             ("tag_donghua", "动画"),
-            ("tag_hanju", "韩剧"),
-            ("tag_fanzui", "犯罪"),
-            ("tag_jilupian", "纪录片")
+            ("tag_jilupian", "纪录片"),
+            ("tag_kongbu", "恐怖")
         ]
 
         import time as _time
