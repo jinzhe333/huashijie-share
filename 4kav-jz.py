@@ -210,6 +210,15 @@ class Spider(Spider):
         order = ["JZ-4K HDR 直连", "JZ-1080P高码", "JZ-1080P高清", "JZ-高清备选"]
         return [(name, merged[name]) for name in order if name in merged]
 
+    def _card_remarks(self, seg):
+        m = re.search(r'title="分辨率"\s*>([^<]+)</label>', seg)
+        if m:
+            return self._clean_text(m.group(1)).split("/")[0].strip()[:18]
+        tm = re.search(r'标签[:：]\s*([^<]+)', seg)
+        if tm:
+            return self._clean_text(tm.group(1)).replace(" ", ",")
+        return ""
+
     def homeContent(self, filter):
         tag_list = [
             ("tag_dongzuo", "动作"),
@@ -228,6 +237,9 @@ class Spider(Spider):
             ("movie", "电影")
         ]
 
+        import time as _time
+        for _y in range(_time.localtime().tm_year, _time.localtime().tm_year - 10, -1):
+            tag_list.append(("year_%d" % _y, "%d年" % _y))
         classes = []
         for tid, name in tag_list:
             classes.append({
@@ -275,9 +287,7 @@ class Spider(Spider):
             seg_start = html.find(href)
             if seg_start != -1:
                 seg = html[seg_start:seg_start + 3000]
-                tm = re.search(r'标签[:：]\s*([^<]+)', seg)
-                if tm:
-                    item["vod_remarks"] = self._clean_text(tm.group(1)).replace(" ", ",")
+                item["vod_remarks"] = self._card_remarks(seg)
             items.append(item)
         return {"list": items}
 
@@ -298,7 +308,12 @@ class Spider(Spider):
             "tv": "/tv/",
             "movie": "/movie/"
         }
-        return tag_map.get(tid, "/tv/")
+        if tid in tag_map:
+            return tag_map[tid]
+        m = re.match(r'year_(\d{4})$', str(tid or ""))
+        if m:
+            return "/%s/" % m.group(1)
+        return "/tv/"
 
     def categoryContent(self, tid, pg, filter, extend):
         p = int(pg)
@@ -388,9 +403,7 @@ class Spider(Spider):
             seg_start = html.find(href)
             if seg_start != -1:
                 seg = html[seg_start:seg_start + 3000]
-                tm = re.search(r'标签[:：]\s*([^<]+)', seg)
-                if tm:
-                    item["vod_remarks"] = self._clean_text(tm.group(1)).replace(" ", ",")
+                item["vod_remarks"] = self._card_remarks(seg)
             items.append(item)
 
         has_next = ("page-%s.html" % (p + 1)) in html
@@ -631,9 +644,7 @@ class Spider(Spider):
             seg_start = html.find(href)
             if seg_start != -1:
                 seg = html[seg_start:seg_start + 3000]
-                tm = re.search(r'标签[:：]\s*([^<]+)', seg)
-                if tm:
-                    item["vod_remarks"] = self._clean_text(tm.group(1)).replace(" ", ",")
+                item["vod_remarks"] = self._card_remarks(seg)
             items.append(item)
 
         return {"list": items}
