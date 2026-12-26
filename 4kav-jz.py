@@ -150,6 +150,40 @@ class Spider(Spider):
         cache[key] = (director, actor)
         return director, actor
 
+    def _extract_streams(self, html):
+        """提取页面全部画质流（vlc 链接 + source + 裸 m3u8），按真实分辨率分线，不要 720。
+        返回 [(line_name, url)]，顺序 4K HDR > 1080P高码 > 1080P高清 > 其他。"""
+        candidates = []
+        for u in re.findall(r'href=["\']vlc://([^"\']+)["\']', html, re.I):
+            candidates.append("https://" + u.lstrip("/"))
+        for u in re.findall(r'<source[^>]*src=["\']([^"\']+\.m3u8[^"\']*)["\']', html, re.I):
+            candidates.append(u)
+        for u in re.findall(r'https?://[^\s"\'<>\\]+?\.m3u8[^\s"\'<>\\]*', html, re.I):
+            candidates.append(u)
+        rank = {"4k": (0, "JZ-4K HDR 直连"), "1080hq": (1, "JZ-1080P高码"),
+                "1080": (2, "JZ-1080P高清"), "other": (3, "JZ-高清备选")}
+        found = {}
+        for u in candidates:
+            u = u.strip()
+            if u.startswith("/"):
+                u = self.site_url + u
+            low = u.lower()
+            segs = [s for s in low.split("/") if s]
+            if any(s in ("4k", "2160", "2160p", "uhd") for s in segs):
+                key = "4k"
+            elif "1080phq" in low:
+                key = "1080hq"
+            elif any(s in ("1080", "1080p") for s in segs):
+                key = "1080"
+            elif any(s in ("720", "720p") for s in segs):
+                continue
+            else:
+                key = "other"
+            if key not in found:
+                found[key] = u
+        lines = [(rank[k][1], found[k]) for k in sorted(found, key=lambda k: rank[k][0])]
+        return lines
+
     def homeContent(self, filter):
         tag_list = [
             ("tag_dongzuo", "动作"),
@@ -421,6 +455,8 @@ class Spider(Spider):
             episodes.append("正片$%s" % vod_id)
 
         play_url = "#".join(episodes)
+        streams = self._extract_streams(html)
+        line_names = [name for name, _u in streams] or ["JZ-4K HDR 直连"]
 
         year_m = re.search(r'年份[:：]\s*((?:19|20)\d{2})', html)
         vod_year = year_m.group(1) if year_m else ""
@@ -437,8 +473,8 @@ class Spider(Spider):
             "vod_actor": actor if actor else "JZ-4K HDR 直连",
             "vod_director": director if director else "JZ🍎🎄定制",
             "vod_content": vod_content,
-            "vod_play_from": "JZ-4K HDR 直连",
-            "vod_play_url": play_url
+            "vod_play_from": "$$$".join(line_names),
+            "vod_play_url": "$$$".join([play_url] * len(line_names))
         }
 
         return {"list": [vod]}
@@ -472,13 +508,22 @@ class Spider(Spider):
                     html = ""
             if not html:
                 continue
-            source_match = re.search(r'<source[^>]*src=["\']([^"\']+\.m3u8[^"\']*)["\']', html, re.I)
-            if source_match:
-                play_url = source_match.group(1).strip()
-                break
-            m3u8_match = re.search(r'["\'](https?://[^"\']+\.m3u8[^"\']*)["\']', html, re.I)
-            if m3u8_match:
-                play_url = m3u8_match.group(1).strip()
+            streams = self._extract_streams(html)
+            if streams:
+                flag_s = str(flag or "")
+                for name, u in streams:
+                    if name == flag_s:
+                        play_url = u
+                        break
+                if not play_url:
+                    for kw in ("4K", "1080P高码", "1080P高清", "高清备选"):
+                        if kw in flag_s:
+                            hit = [u for name, u in streams if kw in name]
+                            if hit:
+                                play_url = hit[0]
+                            break
+                if not play_url:
+                    play_url = streams[0][1]
                 break
 
         if play_url.startswith("/"):
