@@ -430,7 +430,7 @@ class Spider(Spider):
             vod_pic = "%s%s/poster_nail.jpg" % (self.site_url, vod_id.rstrip("/"))
 
         desc_match = re.search(r'<meta[^>]*name=["\']description["\'][^>]*content=["\']([^"\']+)["\']', html, re.I)
-        vod_content = html_parser.unescape(desc_match.group(1).strip()) if desc_match else ""
+        vod_content = html_parser.unescape(html_parser.unescape(desc_match.group(1).strip())) if desc_match else ""
 
         prefix_notice = ""
         vod_content = prefix_notice + (vod_content if vod_content else "暂无剧情介绍")
