@@ -29,7 +29,7 @@ class Spider(Spider):
     def init(self, extend=""):
         pass
 
-    def _fetch(self, url, headers=None):
+    def _fetch(self, url, headers=None, timeout=15):
         req_headers = dict(self.header)
         if headers:
             req_headers.update(headers)
@@ -39,7 +39,7 @@ class Spider(Spider):
         ctx.verify_mode = ssl.CERT_NONE
 
         opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))
-        resp = opener.open(req, timeout=15)
+        resp = opener.open(req, timeout=timeout)
         raw = resp.read()
         final_url = resp.geturl()
         status_code = resp.getcode()
@@ -96,6 +96,58 @@ class Spider(Spider):
             clean_href = href.rstrip("/")
             return "%s%s/poster_nail.jpg" % (self.site_url, clean_href)
         return ""
+
+    def _douban_cast(self, title, year, desc):
+        """片名+年份匹配豆瓣，抓真实导演/主演；失败回退简介里的（xxx 饰）。返回 (director, actor)。"""
+        cache = getattr(self, "_cast_cache", None)
+        if cache is None:
+            cache = self._cast_cache = {}
+        key = (title, year)
+        if key in cache:
+            return cache[key]
+        director, actor = "", ""
+        clean = re.sub(r'第\s*\d+\s*集.*$', '', title)
+        clean = re.sub(r'全\s*\d+\s*集.*$', '', clean)
+        clean = re.sub(r'[\[【(（][^\]】)）]*[\]】)）]', '', clean).strip(" -·")
+        try:
+            if clean:
+                q = urllib.parse.quote(clean)
+                _c, _f, _h, body = self._fetch(
+                    "https://movie.douban.com/j/subject_suggest?q=" + q,
+                    headers={"Referer": "https://movie.douban.com/"}, timeout=6)
+                items = json.loads(body)
+                pick = None
+                for it in items:
+                    iy = str(it.get("year") or "")
+                    if year and iy and abs(int(iy) - int(year)) <= 1:
+                        pick = it
+                        break
+                if pick is None and items and not year:
+                    pick = items[0]
+                if pick and pick.get("id"):
+                    _c, _f, _h, page = self._fetch(
+                        "https://movie.douban.com/subject/%s/" % pick["id"],
+                        headers={"Referer": "https://movie.douban.com/"}, timeout=6)
+                    for label, attr in (("导演", "director"), ("主演", "actor")):
+                        m = re.search(label + r'</span>:\s*<span[^>]*>(.*?)</span>', page, re.S)
+                        if m:
+                            names = self._clean_text(m.group(1)).replace(" / ", "、")
+                            if attr == "director":
+                                director = names[:60]
+                            else:
+                                actor = "、".join(names.split("、")[:6])[:90]
+        except Exception:
+            pass
+        if not actor and desc:
+            cast = []
+            for name in re.findall(r'[（(]([^（()）]{2,12}?)\s*饰', desc):
+                name = name.strip()
+                if name and name not in cast:
+                    cast.append(name)
+            if cast:
+                actor = "、".join(cast[:6])
+        cache[key] = (director, actor)
+        return director, actor
 
     def homeContent(self, filter):
         tag_list = [
@@ -369,16 +421,20 @@ class Spider(Spider):
 
         play_url = "#".join(episodes)
 
+        year_m = re.search(r'年份[:：]\s*((?:19|20)\d{2})', html)
+        vod_year = year_m.group(1) if year_m else ""
+        director, actor = self._douban_cast(vod_name, vod_year, vod_content)
+
         vod = {
             "vod_id": vod_id,
             "vod_name": vod_name,
             "vod_pic": vod_pic,
             "type_name": "超清4K",
-            "vod_year": "",
+            "vod_year": vod_year,
             "vod_area": "",
             "vod_remarks": detail_remarks,
-            "vod_actor": "JZ-4K HDR 直连",
-            "vod_director": "JZ🍎🎄定制",
+            "vod_actor": actor if actor else "JZ-4K HDR 直连",
+            "vod_director": director if director else "JZ🍎🎄定制",
             "vod_content": vod_content,
             "vod_play_from": "JZ-4K HDR 直连",
             "vod_play_url": play_url
