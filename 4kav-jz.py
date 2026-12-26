@@ -490,7 +490,7 @@ class Spider(Spider):
         if '/movie/' in vod_id:
             ep_map = {}
         episodes = ["第%s集$%s" % (num, ep_map[num]) for num in sorted(ep_map)]
-        if '/movie/' in vod_id:
+        if True:
             rt = re.search(r'<ul[^>]*id=["\']rtlist["\'][^>]*>(.*?)</ul>', html, re.S | re.I)
             if rt:
                 rt_eps = []
@@ -506,7 +506,7 @@ class Spider(Spider):
                         continue
                     seen_href.add(href)
                     rt_eps.append("%s$%s" % (lbl or vod_name, href))
-                if len(rt_eps) >= 2:
+                if len(rt_eps) >= 2 and ('/movie/' in vod_id or len(rt_eps) > len(episodes) or any(re.search(r'S\d+E\d+', e, re.I) for e in rt_eps)):
                     episodes = rt_eps
         if not episodes:
             episodes.append("正片$%s" % vod_id)
