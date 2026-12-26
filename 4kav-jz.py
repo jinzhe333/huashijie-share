@@ -40,7 +40,12 @@ class Spider(Spider):
 
         opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=ctx))
         resp = opener.open(req, timeout=timeout)
-        raw = resp.read()
+        try:
+            raw = resp.read()
+        except Exception as e:
+            raw = getattr(e, "partial", b"") or b""
+            if not raw:
+                raise
         final_url = resp.geturl()
         status_code = resp.getcode()
         resp_headers = dict(resp.headers)
@@ -183,6 +188,21 @@ class Spider(Spider):
                 found[key] = u
         lines = [(rank[k][1], found[k]) for k in sorted(found, key=lambda k: rank[k][0])]
         return lines
+
+    def _all_streams(self, url, html):
+        """iPhone UA 页面只给最高画质一条流；再用安卓 UA 抓同一页合并，
+        安卓页 vlc 链接是高画质、source 是 1080P，合起来才是多视轨。"""
+        merged = dict((name, u) for name, u in self._extract_streams(html))
+        try:
+            _c, _f, _h, html2 = self._fetch(url, headers={
+                "User-Agent": "Mozilla/5.0 (Linux; Android 13; Pixel 7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0 Mobile Safari/537.36"}, timeout=8)
+            for name, u in self._extract_streams(html2):
+                if name not in merged:
+                    merged[name] = u
+        except Exception:
+            pass
+        order = ["JZ-4K HDR 直连", "JZ-1080P高码", "JZ-1080P高清", "JZ-高清备选"]
+        return [(name, merged[name]) for name in order if name in merged]
 
     def homeContent(self, filter):
         tag_list = [
@@ -404,7 +424,7 @@ class Spider(Spider):
             vod_pic = "%s%s/poster_nail.jpg" % (self.site_url, vod_id.rstrip("/"))
 
         desc_match = re.search(r'<meta[^>]*name=["\']description["\'][^>]*content=["\']([^"\']+)["\']', html, re.I)
-        vod_content = desc_match.group(1).strip() if desc_match else ""
+        vod_content = html_parser.unescape(desc_match.group(1).strip()) if desc_match else ""
 
         prefix_notice = ""
         vod_content = prefix_notice + (vod_content if vod_content else "暂无剧情介绍")
@@ -455,7 +475,7 @@ class Spider(Spider):
             episodes.append("正片$%s" % vod_id)
 
         play_url = "#".join(episodes)
-        streams = self._extract_streams(html)
+        streams = self._all_streams(url, html)
         line_names = [name for name, _u in streams] or ["JZ-4K HDR 直连"]
 
         year_m = re.search(r'年份[:：]\s*((?:19|20)\d{2})', html)
@@ -508,7 +528,7 @@ class Spider(Spider):
                     html = ""
             if not html:
                 continue
-            streams = self._extract_streams(html)
+            streams = self._all_streams(url, html)
             if streams:
                 flag_s = str(flag or "")
                 for name, u in streams:
