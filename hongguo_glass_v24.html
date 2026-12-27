@@ -111,7 +111,7 @@ img { display: block; max-width: 100%; }
 }
 .v24-glass-shimmer.is-loaded { opacity: 0; }
 .v24-glass-shimmer.is-loaded::after { animation: none !important; }
-.v24-glass-shimmer.is-fallback::after { animation-duration: 3.2s; opacity: 0.45; }
+.v24-glass-shimmer.is-fallback::after { animation: none !important; opacity: 0 !important; }
 
 /* ── Shared Transparent Liquid Glass Circular Buttons ── */
 .v24-circle-glass {
@@ -1393,7 +1393,7 @@ body.detail-active { overflow: hidden !important; }
 #detailSheet {
   position: fixed;
   inset: 0;
-  z-index: 64;
+  z-index: 116;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
@@ -1795,6 +1795,678 @@ body.detail-active { overflow: hidden !important; }
   font-size: 13.5px;
 }
 
+/* ── Official-Style Liquid-Glass Detail Extensions ── */
+.hg-honors-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 12px;
+}
+.hg-honor-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 680;
+  color: #fde68a;
+  background: linear-gradient(135deg, rgba(251, 191, 36, 0.18), rgba(245, 158, 11, 0.08));
+  border: 1px solid rgba(251, 191, 36, 0.28);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.hg-honor-pill svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  flex-shrink: 0;
+}
+
+/* 3-Column Frosted Key Metrics Strip */
+.hg-metrics-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 1px minmax(0, 1fr) 1px minmax(0, 1fr);
+  align-items: center;
+  padding: 13px 8px;
+  margin: 2px 0 18px;
+  border-radius: 18px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.04) 100%),
+    rgba(16, 18, 26, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 8px 22px rgba(0, 0, 0, 0.22);
+  backdrop-filter: blur(18px) saturate(160%);
+  -webkit-backdrop-filter: blur(18px) saturate(160%);
+}
+.hg-metric-div {
+  width: 1px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.14);
+}
+.hg-metric-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 0 6px;
+  min-width: 0;
+  text-align: center;
+}
+.hg-metric-val {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  font-size: 16.5px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+  color: #ffffff;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.hg-m-ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+}
+.hg-m-ico.is-score { color: #e2e8f0; }
+.hg-m-ico.is-score.has-score { color: #fbbf24; }
+.hg-m-ico.is-hot { color: #ff7a59; }
+.hg-m-ico.is-fav { color: #fcd34d; }
+.hg-metric-lbl {
+  font-size: 11px;
+  font-weight: 540;
+  color: rgba(255, 255, 255, 0.56);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+/* Basic Info Header & Tag Pills */
+.hg-subsec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 8px;
+}
+.hg-subsec-head h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 760;
+  color: #ffffff;
+}
+.hg-record-badge {
+  font-size: 10.5px;
+  color: rgba(255, 255, 255, 0.44);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 65%;
+}
+.hg-tags-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 7px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  margin-top: 12px;
+  padding-bottom: 2px;
+}
+.hg-tags-rail::-webkit-scrollbar { display: none; }
+.hg-tag-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 28px;
+  padding: 0 11px;
+  border-radius: 9px;
+  font-size: 12px;
+  font-weight: 580;
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.10);
+  transition: transform 220ms var(--v24-ease-spring), background 160ms ease;
+}
+.hg-tag-chip:active { transform: scale(0.93); background: rgba(255, 255, 255, 0.18); }
+.hg-tag-chip svg {
+  width: 11px;
+  height: 11px;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.56);
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Actors Horizontal Glass Cards + Author Speak Banner */
+.hg-cast-block {
+  margin-top: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.hg-actors-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 0 4px;
+}
+.hg-actors-rail::-webkit-scrollbar { display: none; }
+.hg-actor-card {
+  flex: 0 0 176px;
+  width: 176px;
+  max-width: 176px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  text-align: left;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.10) 0%, rgba(255, 255, 255, 0.04) 100%),
+    rgba(16, 18, 26, 0.30);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 6px 16px rgba(0, 0, 0, 0.18);
+  transition: transform 240ms var(--v24-ease-spring), background 160ms ease;
+}
+.hg-actor-card:active { transform: scale(0.95); background: rgba(255, 255, 255, 0.14); }
+.hg-actor-av {
+  position: relative;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: linear-gradient(135deg, rgba(125, 211, 252, 0.25), rgba(167, 139, 250, 0.28));
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  font-weight: 740;
+  color: rgba(255, 255, 255, 0.90);
+}
+.hg-actor-av img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center top;
+}
+.hg-actor-meta {
+  display: block;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+.hg-actor-name {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.3;
+}
+.hg-actor-name span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hg-actor-role {
+  display: block;
+  margin-top: 2px;
+  font-size: 11.5px;
+  font-weight: 560;
+  color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hg-actor-sub {
+  display: block;
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.48);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.hg-author-banner {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 13px;
+  border-radius: 14px;
+  text-align: left;
+  background:
+    linear-gradient(90deg, rgba(255, 255, 255, 0.11), rgba(255, 255, 255, 0.05)),
+    rgba(16, 18, 26, 0.30);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  transition: transform 220ms var(--v24-ease-spring), background 160ms ease;
+}
+.hg-author-banner:active { transform: scale(0.985); background: rgba(255, 255, 255, 0.14); }
+.hg-author-pill {
+  flex-shrink: 0;
+  font-size: 12.5px;
+  font-weight: 760;
+  color: #ffffff;
+  white-space: nowrap;
+}
+.hg-author-snippet {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.72);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hg-author-chev {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.56);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Detail Generic Section Wrapper */
+.hg-detail-section {
+  margin-top: 26px;
+}
+.hg-sec-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 12px;
+}
+.hg-sec-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 780;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 7px;
+}
+.hg-sec-head small {
+  font-size: 13px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.62);
+}
+.hg-sec-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 12.5px;
+  font-weight: 620;
+  color: rgba(255, 255, 255, 0.80);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  transition: transform 220ms var(--v24-ease-spring), background 160ms ease;
+}
+.hg-sec-link:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.16); }
+.hg-sec-link svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.hg-sec-link.is-spinning .hg-refresh-ico { animation: v24-play-spin 700ms linear infinite; }
+
+/* AI Review Summary Pill/Card */
+.hg-ai-summary {
+  margin-bottom: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background:
+    linear-gradient(135deg, rgba(125, 211, 252, 0.14), rgba(167, 139, 250, 0.08)),
+    rgba(16, 18, 26, 0.34);
+  border: 1px solid rgba(186, 230, 253, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
+}
+.hg-ai-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.hg-ai-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 740;
+  color: #bae6fd;
+}
+.hg-ai-text {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 1.56;
+  color: rgba(255, 255, 255, 0.88);
+}
+.hg-ai-dims {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: 9px;
+  padding-top: 9px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+}
+.hg-ai-dim {
+  font-size: 12px;
+  line-height: 1.5;
+  color: rgba(255, 255, 255, 0.78);
+}
+.hg-ai-dim b {
+  color: #e0f2fe;
+  font-weight: 700;
+  margin-right: 6px;
+}
+
+/* Horizontal Frosted Review Cards */
+.hg-reviews-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 11px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 0 4px;
+}
+.hg-reviews-rail::-webkit-scrollbar { display: none; }
+.hg-review-card {
+  flex: 0 0 286px;
+  max-width: 82vw;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 14px 15px;
+  border-radius: 17px;
+  text-align: left;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.04) 100%),
+    rgba(16, 18, 26, 0.34);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.15), 0 8px 22px rgba(0, 0, 0, 0.20);
+  transition: transform 240ms var(--v24-ease-spring), background 160ms ease;
+}
+.hg-review-card:active { transform: scale(0.97); background: rgba(255, 255, 255, 0.13); }
+.hg-rev-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.hg-rev-user {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+}
+.hg-rev-av {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.16);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #ffffff;
+}
+.hg-rev-av img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.hg-rev-name {
+  font-size: 12.5px;
+  font-weight: 660;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 108px;
+}
+.hg-rev-stars {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.5px;
+  flex-shrink: 0;
+}
+.hg-rev-stars svg {
+  width: 11.5px;
+  height: 11.5px;
+}
+.hg-rev-like {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.64);
+  font-variant-numeric: tabular-nums;
+}
+.hg-rev-like svg {
+  width: 13.5px;
+  height: 13.5px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.9;
+}
+.hg-rev-body {
+  margin: 0;
+  font-size: 13.2px;
+  line-height: 1.58;
+  color: rgba(250, 251, 255, 0.92);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 4;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.hg-rev-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.46);
+}
+
+/* Full Reviews Modal Cards */
+.hg-rev-modal-list {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+}
+.hg-rev-modal-list .hg-review-card {
+  flex: none;
+  max-width: none;
+  width: 100%;
+}
+.hg-rev-modal-list .hg-rev-body {
+  -webkit-line-clamp: unset;
+  display: block;
+  white-space: pre-line;
+}
+.hg-rev-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin-bottom: 12px;
+}
+.hg-rev-ftag {
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.84);
+  background: rgba(255, 255, 255, 0.09);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+/* Related Works Horizontal Poster Rail & Guess You Like Grid */
+.hg-poster-rail {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  gap: 10px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+}
+.hg-poster-rail::-webkit-scrollbar { display: none; }
+.hg-poster-rail .hg-rel-card {
+  flex: 0 0 calc((100% - 20px) / 3);
+  width: calc((100% - 20px) / 3);
+  min-width: 102px;
+}
+.hg-guess-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 10px;
+}
+.hg-rel-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  border-radius: 12px;
+  transition: transform 240ms var(--v24-ease-spring);
+}
+.hg-rel-card:active { transform: scale(0.95); }
+.hg-rel-card .cinema-poster-frame {
+  border-radius: 12px;
+}
+.hg-rel-season {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  z-index: 3;
+  padding: 2px 7px;
+  border-radius: 7px;
+  font-size: 10px;
+  font-weight: 740;
+  color: #ffffff;
+  background: rgba(14, 16, 24, 0.66);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+.hg-rel-season.is-upcoming {
+  background: rgba(245, 158, 11, 0.82);
+  color: #0f1117;
+  border-color: rgba(255, 255, 255, 0.35);
+}
+.hg-rel-card .card-title {
+  margin-top: 7px;
+  font-size: 12.8px;
+  line-height: 1.38;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  white-space: normal;
+}
+.hg-rel-card .card-meta {
+  margin-top: 2px;
+  font-size: 11px;
+}
+
+/* Shimmer Skeleton Placeholders for Async Detail Meta */
+.hg-meta-skel-row {
+  display: flex;
+  gap: 10px;
+  overflow: hidden;
+}
+.hg-skel-pill {
+  flex: 0 0 180px;
+  height: 64px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.hg-skel-rev {
+  flex: 0 0 260px;
+  height: 126px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+.hg-meta-error {
+  margin-top: 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  font-size: 12.5px;
+  color: rgba(255, 255, 255, 0.68);
+}
+
+/* Actor Detail Modal */
+.hg-actor-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+.hg-actor-modal-head .hg-actor-av {
+  width: 64px;
+  height: 64px;
+  font-size: 24px;
+}
+.hg-actor-modal-bio {
+  margin: 0 0 18px;
+  font-size: 13.8px;
+  line-height: 1.68;
+  color: rgba(255, 255, 255, 0.86);
+  white-space: pre-line;
+}
+
 /* ── Floating Play Feedback Popup ── */
 .v24-play-feedback {
   position: fixed;
@@ -1844,107 +2516,515 @@ body.cinema-search-open { overflow: hidden !important; }
   position: fixed;
   inset: 0;
   z-index: 110;
-  background: rgba(8, 13, 20, 0.58);
-  backdrop-filter: blur(8px);
-  -webkit-backdrop-filter: blur(8px);
-  padding: calc(max(var(--nz-top, 0px), var(--fm-safe-top, 0px), var(--fm-status-bar-height, 0px), env(safe-area-inset-top, 0px)) + 16px) 14px 20px;
+  background:
+    radial-gradient(ellipse 90% 42% at 50% 0%, rgba(255, 118, 86, 0.14) 0%, rgba(16, 22, 32, 0) 64%),
+    rgba(11, 15, 22, 0.96);
+  backdrop-filter: blur(22px) saturate(140%);
+  -webkit-backdrop-filter: blur(22px) saturate(140%);
+  padding: calc(max(var(--nz-top, 0px), var(--fm-safe-top, 0px), var(--fm-status-bar-height, 0px), env(safe-area-inset-top, 0px)) + 10px) 14px calc(24px + env(safe-area-inset-bottom, 0px));
   overflow-y: auto;
+  overscroll-behavior: contain;
   -webkit-overflow-scrolling: touch;
 }
 .cinema-search-card {
-  max-width: 680px;
+  max-width: 720px;
   margin: 0 auto;
-  border-radius: 26px;
-  padding: 16px;
-  border: 1px solid rgba(255, 255, 255, 0.20);
-  background: linear-gradient(140deg, rgba(255, 255, 255, 0.12), transparent), rgba(20, 27, 37, 0.86);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18), 0 18px 48px rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(26px) saturate(150%);
-  -webkit-backdrop-filter: blur(26px) saturate(150%);
 }
-.cinema-search-heading {
+.hg-search-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 6;
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  margin-bottom: 12px;
+  gap: 8px;
+  padding: 2px 0 12px;
+  background: linear-gradient(180deg, rgba(13, 18, 26, 0.96) 72%, rgba(13, 18, 26, 0) 100%);
 }
-.cinema-search-heading strong { font-size: 17px; font-weight: 700; color: #ffffff; }
-#cinemaSearchClose {
-  width: 36px; height: 36px; border-radius: 50%;
-  display: inline-flex; align-items: center; justify-content: center;
-  color: rgba(255, 255, 255, 0.86);
+.hg-search-back {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.92);
   background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  transition: transform 200ms var(--v24-ease-spring), background 160ms ease;
 }
-#cinemaSearchClose svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+.hg-search-back:active { transform: scale(0.90); background: rgba(255, 255, 255, 0.16); }
+.hg-search-back svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round; }
 .hg-search-form {
+  flex: 1 1 auto;
+  min-width: 0;
   display: flex;
   align-items: center;
   gap: 8px;
 }
+.hg-search-input-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  height: 40px;
+  padding: 0 8px 0 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.10);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+}
+.hg-search-ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  margin-right: 8px;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.56);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
 #searchInput {
   flex: 1 1 auto;
   min-width: 0;
-  height: 42px;
-  padding: 0 15px;
-  border-radius: 999px;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.18);
+  height: 100%;
+  border: 0;
+  background: transparent;
   color: #ffffff;
   font-size: 14px;
   outline: none;
 }
-#searchInput::placeholder { color: rgba(255, 255, 255, 0.46); }
-.hg-search-opts {
-  display: flex;
+#searchInput::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+#searchInput::placeholder { color: rgba(255, 255, 255, 0.48); }
+.hg-search-clear {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  margin-top: 10px;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.86);
 }
-.hg-search-opts small { font-size: 11.5px; color: rgba(255, 255, 255, 0.58); }
-.hg-history-box { margin-top: 14px; }
+.hg-search-clear svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; }
+.hg-search-submit {
+  flex-shrink: 0;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 14px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, rgba(255, 118, 72, 0.88), rgba(244, 88, 92, 0.88));
+  border: 1px solid rgba(255, 180, 150, 0.32);
+  box-shadow: 0 6px 16px rgba(244, 88, 92, 0.24);
+  transition: transform 200ms var(--v24-ease-spring);
+}
+.hg-search-submit:active { transform: scale(0.93); }
+
+/* Search Landing: Quick Channel Shortcuts */
+.hg-search-shortcuts {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  padding: 2px 0 14px;
+}
+.hg-search-shortcuts::-webkit-scrollbar { display: none; }
+.hg-sc-pill {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 12px 0 8px;
+  border-radius: 999px;
+  font-size: 12.8px;
+  font-weight: 660;
+  color: rgba(255, 255, 255, 0.92);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.11);
+  transition: transform 200ms var(--v24-ease-spring), background 160ms ease;
+}
+.hg-sc-pill:active { transform: scale(0.94); background: rgba(255, 255, 255, 0.16); }
+.hg-sc-ico {
+  width: 21px;
+  height: 21px;
+  border-radius: 7px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #ffffff;
+}
+.hg-sc-ico svg { width: 13px; height: 13px; }
+.hg-sc-ico.is-hot { background: linear-gradient(135deg, #fb923c, #ef4444); }
+.hg-sc-ico.is-new { background: linear-gradient(135deg, #22d3ee, #0ea5e9); }
+.hg-sc-ico.is-drama { background: linear-gradient(135deg, #f472b6, #ec4899); }
+.hg-sc-ico.is-manju { background: linear-gradient(135deg, #a78bfa, #6366f1); }
+.hg-sc-ico.is-ai { background: linear-gradient(135deg, #34d399, #10b981); }
+
+/* Search History */
+.hg-history-box { margin: 2px 0 16px; }
 .hg-history-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
-  color: rgba(255, 255, 255, 0.56);
-  margin-bottom: 8px;
+  font-size: 14px;
+  color: #ffffff;
+  margin-bottom: 10px;
 }
+.hg-history-head strong { font-size: 14.5px; font-weight: 760; }
+.hg-history-clear-ico {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.56);
+}
+.hg-history-clear-ico svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
 .hg-history-chips { display: flex; flex-wrap: wrap; gap: 8px; }
 .hg-history-chip {
   display: inline-flex;
   align-items: center;
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.11);
   overflow: hidden;
+  max-width: 100%;
 }
 .hg-history-term {
   padding: 6px 4px 6px 12px;
-  font-size: 12.5px;
+  font-size: 12.8px;
   color: rgba(255, 255, 255, 0.90);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 200px;
 }
 .hg-history-del {
-  width: 28px;
-  height: 28px;
+  width: 26px;
+  height: 26px;
+  flex-shrink: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  color: rgba(255, 255, 255, 0.48);
+}
+.hg-history-del svg { width: 11px; height: 11px; stroke: currentColor; stroke-width: 2; }
+
+/* Guess You Want to Search (猜你想搜 — 2-Column App Grid) */
+.hg-guess-words-box { margin: 2px 0 18px; }
+.hg-guess-swap {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.64);
+  padding: 3px 8px;
+  border-radius: 999px;
+}
+.hg-guess-swap:active { background: rgba(255, 255, 255, 0.10); color: #ffffff; }
+.hg-guess-swap svg { width: 13px; height: 13px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hg-guess-words-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+.hg-gw-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+  padding: 4px 2px;
+  text-align: left;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.88);
+  transition: opacity 150ms ease;
+}
+.hg-gw-item:active { opacity: 0.6; }
+.hg-gw-item > span:first-child {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.hg-gw-tag {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 10px;
+  font-weight: 760;
+  line-height: 1.35;
+}
+.hg-gw-tag.is-hot { background: rgba(251, 146, 60, 0.24); color: #fdba74; border: 1px solid rgba(251, 146, 60, 0.34); }
+.hg-gw-tag.is-new { background: rgba(16, 185, 129, 0.22); color: #6ee7b7; border: 1px solid rgba(16, 185, 129, 0.34); }
+
+/* Search Hot Rank Panel (热搜榜 / 热播榜 / 新剧榜 / 预约榜) */
+.hg-search-rank-panel {
+  border-radius: 22px;
+  padding: 14px 12px 16px;
+  background:
+    linear-gradient(150deg, rgba(255, 122, 82, 0.12) 0%, rgba(56, 189, 248, 0.06) 48%, rgba(255, 255, 255, 0.03) 100%),
+    rgba(22, 27, 38, 0.72);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 14px 36px rgba(0, 0, 0, 0.32);
+}
+.hg-rank-tabs {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 14px;
+  padding: 0 2px;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.hg-rank-tabs::-webkit-scrollbar { display: none; }
+.hg-rank-tab {
+  position: relative;
+  flex-shrink: 0;
+  font-size: 14.5px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.54);
+  padding: 2px 0 6px;
+  transition: color 150ms ease;
+}
+.hg-rank-tab.active {
+  font-size: 15.5px;
+  font-weight: 820;
+  color: #ffffff;
+}
+.hg-rank-tab.active::after {
+  content: "";
+  position: absolute;
+  left: 20%;
+  right: 20%;
+  bottom: 0;
+  height: 2.5px;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #fb923c, #f43f5e);
+}
+.hg-rank-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px 9px;
+}
+.hg-rank-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  width: 100%;
+  text-align: left;
+  transition: transform 220ms var(--v24-ease-spring);
+}
+.hg-rank-card:active { transform: scale(0.95); }
+.hg-rank-card .cinema-poster-frame { border-radius: 12px; }
+.hg-rank-no {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 4;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px 0 10px 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 11.5px;
+  font-weight: 840;
+  font-variant-numeric: tabular-nums;
+  color: #ffffff;
+  background: rgba(15, 19, 28, 0.72);
+}
+.hg-rank-no.is-top-1 { background: linear-gradient(135deg, #fb923c, #ea580c); }
+.hg-rank-no.is-top-2 { background: linear-gradient(135deg, #2dd4bf, #0d9488); }
+.hg-rank-no.is-top-3 { background: linear-gradient(135deg, #60a5fa, #2563eb); }
+.hg-rank-tag {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 4;
+  padding: 2px 6px;
+  border-radius: 6px;
+  font-size: 9.8px;
+  font-weight: 760;
+  color: #ecfdf5;
+  background: rgba(5, 150, 105, 0.86);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.28);
+}
+.hg-rank-tag.is-sub { background: rgba(217, 119, 6, 0.88); color: #fffbeb; }
+.hg-rank-heat {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 14px 7px 5px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.94);
+  background: linear-gradient(180deg, rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.72) 100%);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hg-rank-heat svg { width: 11px; height: 11px; flex-shrink: 0; fill: #fb923c; }
+.hg-rank-title {
+  margin-top: 6px;
+  font-size: 12.8px;
+  font-weight: 660;
+  line-height: 1.32;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hg-rank-sub {
+  margin-top: 2px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.56);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Live Autocomplete Suggestions (联想搜索 — 1:1 App Layout) */
+.hg-sug-list {
+  display: flex;
+  flex-direction: column;
+}
+.hg-sug-loading {
+  padding: 20px 6px;
+  font-size: 13px;
   color: rgba(255, 255, 255, 0.56);
 }
-.hg-history-del svg { width: 12px; height: 12px; stroke: currentColor; stroke-width: 2; }
-.hg-search-status {
-  margin: 12px 0 6px;
+.hg-sug-hit, .hg-sug-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  text-align: left;
+  padding: 11px 4px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+  transition: background 140ms ease;
+}
+.hg-sug-hit:active, .hg-sug-row:active { background: rgba(255, 255, 255, 0.07); border-radius: 12px; }
+.hg-sug-ico {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.44);
+  stroke-width: 1.9;
+  stroke-linecap: round;
+}
+.hg-sug-poster {
+  position: relative;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 58px;
+  border-radius: 8px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+}
+.hg-sug-poster img.poster {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+.hg-sug-poster img.poster.loaded { opacity: 1; }
+.hg-sug-meta {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.hg-sug-title {
+  font-size: 14.5px;
+  font-weight: 680;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hg-sug-abs {
   font-size: 12px;
-  color: rgba(255, 255, 255, 0.68);
+  color: rgba(255, 255, 255, 0.56);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.hg-sug-go {
+  flex-shrink: 0;
+  padding: 3px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 660;
+  color: #fdba74;
+  background: rgba(251, 146, 60, 0.14);
+  border: 1px solid rgba(251, 146, 60, 0.28);
+}
+.hg-sug-kw {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: 14.5px;
+  color: rgba(255, 255, 255, 0.90);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+mark.hg-hl {
+  background: transparent;
+  color: #fb923c;
+  font-weight: 720;
+}
+
+/* Search Results Bar & Cards */
+.hg-search-opts {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.hg-search-type-chips {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  min-width: 0;
+}
+.hg-search-type-chips::-webkit-scrollbar { display: none; }
+.hg-search-status {
+  margin: 6px 0 8px;
+  font-size: 12px;
+  color: rgba(255, 255, 255, 0.62);
 }
 .hg-search-status.error { color: #ffb4ac; }
 .hg-search-list {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  margin-top: 10px;
+  margin-top: 8px;
 }
 .search-hit {
   display: flex;
@@ -1961,41 +3041,46 @@ body.cinema-search-open { overflow: hidden !important; }
 .search-hit:active { transform: scale(0.98); background: rgba(255, 255, 255, 0.11); }
 .hit-pic {
   position: relative;
-  flex: 0 0 64px;
-  width: 64px;
-  height: 92px;
+  flex: 0 0 68px;
+  width: 68px;
+  height: 98px;
   border-radius: 10px;
   overflow: hidden;
-  display: flex;
-  align-items: center;
-  justify-content: center;
   background: linear-gradient(155deg, rgba(44, 56, 74, 0.72), rgba(16, 22, 32, 0.94));
   border: 1px solid rgba(255, 255, 255, 0.08);
-  color: rgba(255, 255, 255, 0.36);
 }
-.hit-pic img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hit-pic svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.7; }
+.hit-pic img.poster {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transition: opacity 240ms ease;
+}
+.hit-pic img.poster.loaded { opacity: 1; }
 .hit-text {
   flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4px;
+  gap: 5px;
 }
 .hit-text h3 {
   margin: 0;
-  font-size: 14.5px;
-  font-weight: 700;
+  font-size: 15px;
+  font-weight: 720;
   color: #ffffff;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.hit-meta { font-size: 11.5px; color: rgba(255, 255, 255, 0.64); margin: 0; }
+.hit-meta { font-size: 11.8px; color: rgba(255, 255, 255, 0.66); margin: 0; }
 .hit-story {
   margin: 0;
-  font-size: 12px;
+  font-size: 12.2px;
   line-height: 1.48;
   color: rgba(255, 255, 255, 0.76);
   display: -webkit-box;
@@ -2005,9 +3090,12 @@ body.cinema-search-open { overflow: hidden !important; }
 }
 .hg-search-end {
   text-align: center;
-  padding: 14px 0 4px;
+  padding: 16px 0 8px;
   font-size: 12.5px;
   color: rgba(255, 255, 255, 0.62);
+}
+@media (min-width: 720px) {
+  .hg-rank-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px 12px; }
 }
 
 /* ═══════════════════════════════════════════════════════════════════════
@@ -2137,7 +3225,7 @@ html.connection-open body { overflow: hidden; }
 .hg-layer {
   position: fixed;
   inset: 0;
-  z-index: 100;
+  z-index: 124;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -2284,6 +3372,14 @@ html.connection-open body { overflow: hidden; }
   }
   .hg-ep-grid { grid-template-columns: repeat(8, minmax(0, 1fr)); }
   .hg-mine-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .hg-guess-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+  .hg-poster-rail { gap: 14px; }
+  .hg-poster-rail .hg-rel-card {
+    flex: 0 0 calc((100% - 56px) / 5);
+    width: calc((100% - 56px) / 5);
+  }
+  .hg-actor-card { flex: 0 0 214px; width: 214px; max-width: 214px; }
+  .hg-review-card { flex: 0 0 320px; }
 }
 
 @media (min-width: 1024px) {
@@ -2295,6 +3391,11 @@ html.connection-open body { overflow: hidden; }
     max-width: calc((100% - 70px) / 6);
   }
   .hg-ep-grid { grid-template-columns: repeat(10, minmax(0, 1fr)); }
+  .hg-guess-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .hg-poster-rail .hg-rel-card {
+    flex: 0 0 calc((100% - 70px) / 6);
+    width: calc((100% - 70px) / 6);
+  }
 }
 
 @media (min-width: 760px) and (orientation: landscape), (min-width: 920px) {
@@ -2636,8 +3737,43 @@ html.connection-open body { overflow: hidden; }
           </div>
         </div>
 
+        <div class="hg-honors-row" id="detailHonors" hidden></div>
+
+        <!-- Official 3-Column Frosted Key Metrics Strip -->
+        <div class="hg-metrics-bar" id="detailMetricsBar" aria-label="作品数据">
+          <div class="hg-metric-cell">
+            <div class="hg-metric-val">
+              <svg class="hg-m-ico is-score" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 19.6 6.8v10.4L12 21.5 4.4 17.2V6.8L12 2.5Z" fill="none" stroke="currentColor" stroke-width="2"/><path d="m12 7.5 1.35 2.75 3.05.45-2.2 2.15.52 3.05L12 14.45 9.28 15.9l.52-3.05-2.2-2.15 3.05-.45L12 7.5Z" fill="currentColor"/></svg>
+              <span id="metricScoreVal">暂未开分</span>
+            </div>
+            <div class="hg-metric-lbl" id="metricScoreLbl">暂无评分</div>
+          </div>
+          <div class="hg-metric-div" aria-hidden="true"></div>
+          <div class="hg-metric-cell">
+            <div class="hg-metric-val">
+              <svg class="hg-m-ico is-hot" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.2 2.6c.4 3.4-1.8 5.2-3.1 6.7-1.4 1.6-2.4 3.1-2.4 5.2 0 3 2.4 5.5 5.4 5.5 3.2 0 5.7-2.5 5.7-5.9 0-3.4-2.1-5.8-2.9-7.1-.3 1.5-1.1 2.4-2.1 2.8.8-2.2.8-5.1-.6-7.2Z" fill="currentColor"/></svg>
+              <span id="metricHotVal">--</span>
+            </div>
+            <div class="hg-metric-lbl">红果热度值</div>
+          </div>
+          <div class="hg-metric-div" aria-hidden="true"></div>
+          <div class="hg-metric-cell">
+            <div class="hg-metric-val">
+              <svg class="hg-m-ico is-fav" viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.2 2.68 5.43 6 .87-4.34 4.23 1.02 5.97L12 16.88 6.64 19.7l1.02-5.97L3.32 9.5l6-.87L12 3.2Z" fill="currentColor"/></svg>
+              <span id="metricFavVal">--</span>
+            </div>
+            <div class="hg-metric-lbl">累计收藏量</div>
+          </div>
+        </div>
+
+        <div class="hg-subsec-head" id="detailInfoHead">
+          <h3>基本信息</h3>
+          <span class="hg-record-badge" id="detailRecordNo" hidden></span>
+        </div>
         <p id="detailText" class="v24-clamped"></p>
         <button type="button" class="v24-read-more" id="detailReadMore" hidden>展开简介</button>
+        <div class="hg-tags-rail" id="detailTags" hidden></div>
+
         <p class="play-status-line" id="qualityStatus" role="status" hidden></p>
         <div class="play-help" id="detailPlayHelp" hidden>
           <button type="button" class="glass-pill-btn" data-official-play-link hidden>复制官网观看链接</button>
@@ -2647,6 +3783,17 @@ html.connection-open body { overflow: hidden; }
       </div>
     </div>
 
+    <!-- Actors & Author Speak (under Basic Info) -->
+    <div class="hg-cast-block" id="detailCastBlock" hidden>
+      <div class="hg-actors-rail" id="detailActorsRail" aria-label="演职员表"></div>
+      <button type="button" class="hg-author-banner" id="detailAuthorSpeak" hidden>
+        <span class="hg-author-pill" id="detailAuthorRole">作者有话说</span>
+        <span class="hg-author-snippet" id="detailAuthorSnippet"></span>
+        <svg class="hg-author-chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+      </button>
+    </div>
+
+    <!-- Episode Picker -->
     <section class="hg-ep-section" aria-label="选集列表">
       <div class="hg-ep-head">
         <h3>选集 <small id="detailEpisodeCount">加载中</small></h3>
@@ -2658,33 +3805,118 @@ html.connection-open body { overflow: hidden; }
       <div class="hg-ep-segs" id="epSegStrip" role="tablist" hidden></div>
       <div id="inlineEpisodeList"></div>
     </section>
+
+    <!-- Reviews Section (剧评 · N) -->
+    <section class="hg-detail-section" id="detailReviewsSection" hidden aria-label="观众剧评">
+      <div class="hg-sec-head">
+        <h3>剧评 <small id="detailReviewsCount"></small></h3>
+        <button type="button" class="hg-sec-link" id="detailAllReviewsBtn">
+          <span>全部剧评</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg>
+        </button>
+      </div>
+      <div class="hg-ai-summary" id="detailAiSummary" hidden></div>
+      <div class="hg-reviews-rail" id="detailReviewsRail"></div>
+    </section>
+
+    <!-- Related Works / Multi-Season Sequels (相关作品) -->
+    <section class="hg-detail-section" id="detailRelatedSection" hidden aria-label="相关作品">
+      <div class="hg-sec-head">
+        <h3>相关作品 <small id="detailAlbumStatus"></small></h3>
+      </div>
+      <div class="hg-poster-rail" id="detailRelatedRail"></div>
+    </section>
+
+    <!-- Guess You Like Recommendations (猜你喜欢) -->
+    <section class="hg-detail-section" id="detailGuessSection" hidden aria-label="猜你喜欢">
+      <div class="hg-sec-head">
+        <h3>猜你喜欢</h3>
+        <button type="button" class="hg-sec-link" id="detailGuessRefreshBtn">
+          <svg class="hg-refresh-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"></path><path d="M20 4v5h-5"></path></svg>
+          <span>换一批</span>
+        </button>
+      </div>
+      <div class="hg-guess-grid" id="detailGuessGrid"></div>
+    </section>
+
+    <div class="hg-meta-error" id="detailMetaError" hidden>
+      <span id="detailMetaErrorMsg">详情扩展数据加载未完成</span>
+      <button type="button" class="hg-ep-mini-btn" id="detailMetaRetryBtn">重试</button>
+    </div>
   </div>
 </section>
 
 <!-- Floating Liquid-Glass Play Feedback Popup -->
 <div class="v24-play-feedback" id="v24PlayFeedback" hidden role="status" aria-live="polite"></div>
 
-<!-- Liquid-Glass Search Dialog -->
+<!-- Liquid-Glass App-Style Search Dialog -->
 <div id="cinemaSearchDialog" hidden aria-hidden="true" role="dialog" aria-modal="true" aria-label="搜索红果短剧">
   <div class="cinema-search-card">
-    <div class="cinema-search-heading">
-      <strong>搜索短剧</strong>
-      <button type="button" id="cinemaSearchClose" aria-label="关闭搜索">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"></path></svg>
+    <div class="hg-search-topbar">
+      <button type="button" id="cinemaSearchClose" class="hg-search-back" aria-label="返回">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6 9 12l6 6"></path></svg>
       </button>
+      <form class="hg-search-form" id="searchForm">
+        <div class="hg-search-input-wrap">
+          <svg class="hg-search-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>
+          <input id="searchInput" type="search" autocomplete="off" enterkeyhint="search" placeholder="搜索短剧、漫剧、AI 剧或演员">
+          <button type="button" id="searchClearBtn" class="hg-search-clear" hidden aria-label="清空输入">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M6 18 18 6"></path></svg>
+          </button>
+        </div>
+        <button type="submit" class="hg-search-submit">搜索</button>
+      </form>
     </div>
-    <form class="hg-search-form" id="searchForm">
-      <input id="searchInput" type="search" autocomplete="off" enterkeyhint="search" placeholder="输入片名 / 分享链接 / 剧集 ID">
-      <button type="submit" class="glass-pill-btn primary">搜索</button>
-    </form>
-    <div class="hg-search-opts">
-      <button type="button" class="v24-sub-chip" id="searchExactBtn" aria-pressed="false">显示全部相关</button>
-      <small id="searchMatchCount"></small>
+
+    <!-- State 1: Search Landing (Shortcuts + History + 猜你想搜 + 官方排行榜) -->
+    <div id="searchLandingPane">
+      <div class="hg-search-shortcuts" aria-label="快捷频道">
+        <button type="button" class="hg-sc-pill" data-search-jump="hot"><span class="hg-sc-ico is-hot"><svg viewBox="0 0 24 24"><path d="M12.3 2.5c.4 2.7-1.2 4.7-2.6 6.2-1.4 1.5-2.7 3-2.7 5.3a5 5 0 0 0 10 0c0-3-1.8-5.4-3.1-7.1-.3 1.4-1.2 2.4-2.2 2.9.6-2.3.9-4.7.6-7.3Z" fill="currentColor"/></svg></span><span>排行</span></button>
+        <button type="button" class="hg-sc-pill" data-search-jump="latest"><span class="hg-sc-ico is-new"><svg viewBox="0 0 24 24"><path d="M8 6.5v11l9-5.5-9-5.5Z" fill="currentColor"/></svg></span><span>上新</span></button>
+        <button type="button" class="hg-sc-pill" data-search-jump="drama"><span class="hg-sc-ico is-drama"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="currentColor" stroke-width="2"/><path d="m10 9.5 5 2.5-5 2.5v-5Z" fill="currentColor"/></svg></span><span>真人剧</span></button>
+        <button type="button" class="hg-sc-pill" data-search-jump="manju"><span class="hg-sc-ico is-manju"><svg viewBox="0 0 24 24"><path d="m12 3 2.3 5.6 6 .5-4.6 3.9 1.4 5.9L12 15.8 6.9 18.9l1.4-5.9-4.6-3.9 6-.5L12 3Z" fill="currentColor"/></svg></span><span>漫剧</span></button>
+        <button type="button" class="hg-sc-pill" data-search-jump="ai"><span class="hg-sc-ico is-ai"><svg viewBox="0 0 24 24"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8Z" fill="currentColor"/></svg></span><span>AI 剧</span></button>
+      </div>
+
+      <div class="hg-history-box" id="searchHistory" hidden></div>
+
+      <section class="hg-guess-words-box" id="searchGuessBox" hidden>
+        <div class="hg-history-head">
+          <strong>猜你想搜</strong>
+          <button type="button" class="hg-guess-swap" id="searchGuessSwapBtn" aria-label="换一换">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.34-5.66"></path><path d="M20 4v5h-5"></path></svg>
+            <span>换一换</span>
+          </button>
+        </div>
+        <div class="hg-guess-words-grid" id="searchGuessGrid"></div>
+      </section>
+
+      <section class="hg-search-rank-panel" id="searchRankPanel">
+        <div class="hg-rank-tabs" id="searchRankTabs" role="tablist">
+          <button type="button" class="hg-rank-tab active" data-srank-board="ranklist_hot_search_sc">热搜榜</button>
+          <button type="button" class="hg-rank-tab" data-srank-board="ranklist_hot_play_sc">热播榜</button>
+          <button type="button" class="hg-rank-tab" data-srank-board="ranklist_new_rank_sc">新剧榜</button>
+          <button type="button" class="hg-rank-tab" data-srank-board="ranklist_subscribe">预约榜</button>
+        </div>
+        <div class="hg-rank-grid" id="searchRankGrid"></div>
+      </section>
     </div>
-    <div class="hg-history-box" id="searchHistory"></div>
-    <p class="hg-search-status" id="searchStatus" role="status" hidden></p>
-    <div class="hg-search-list" id="searchResults"></div>
-    <div class="hg-search-end" id="searchEnd"></div>
+
+    <!-- State 2: Live Autocomplete Suggestions (直达剧集卡片 + 高亮联想词) -->
+    <div id="searchSuggestPane" hidden>
+      <div class="hg-sug-list" id="searchSuggestList"></div>
+    </div>
+
+    <!-- State 3: Search Results (类型筛选 + 高亮结果卡片 + 分页) -->
+    <div id="searchResultPane" hidden>
+      <div class="hg-search-opts">
+        <div class="hg-search-type-chips" id="searchTypeChips"></div>
+        <button type="button" class="v24-sub-chip" id="searchExactBtn" aria-pressed="false">仅同名</button>
+      </div>
+      <p class="hg-search-status" id="searchStatus" role="status" hidden></p>
+      <div class="hg-search-list" id="searchResults"></div>
+      <div class="hg-search-end" id="searchEnd"></div>
+    </div>
   </div>
 </div>
 
@@ -2836,9 +4068,9 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
   function browserCover(value) {
     var url = safe(value); if (!url) return '';
     try {
-      var u = new URL(url), m = u.pathname.match(/^\/novel-pic\/([a-f0-9]{32})~[^/]+\.heic$/);
-      if (/^p[369]-reading-sign\.fqnovelpic\.com$/.test(u.hostname) && m) {
-        return 'https://p3-novel.byteimg.com/novel-pic/' + m[1] + '~tplv-shrink:640:0.image';
+      var u = new URL(url), m = u.pathname.match(/^\/novel-pic\/([a-fA-F0-9]{32})~[^/]+\.(?:heic|heif|avif)$/);
+      if (/^p\d{1,2}-(?:reading|novel)-sign\.fqnovelpic\.com$/.test(u.hostname) && m) {
+        return 'https://p3-novel.byteimg.com/novel-pic/' + m[1].toLowerCase() + '~tplv-shrink:640:0.image';
       }
     } catch (e) {}
     return url;
@@ -3050,7 +4282,7 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
         throw Error('服务未返回有效且对应的选集');
       }
       var out = {}, seen = Object.create(null);
-      ['id', 'key', 'clipId', 'name', 'pic', 'wallPic', 'wide', 'story', 'total', 'subtitle', 'provider', 'catalogueStale', 'catalogueWarning', 'catalogueFetchedAt'].forEach(function (k) {
+      ['id', 'key', 'clipId', 'name', 'pic', 'wallPic', 'wide', 'story', 'total', 'subtitle', 'tags', 'contentType', 'hotScore', 'followedCount', 'playCount', 'relatedAlbumId', 'isMultiSeason', 'seasonIndex', 'themeColor', 'recordNumber', 'provider', 'catalogueStale', 'catalogueWarning', 'catalogueFetchedAt'].forEach(function (k) {
         if (result[k] != null) out[k] = result[k];
       });
       out.id = String(result.id); out.key = out.clipId = out.id;
@@ -3346,11 +4578,112 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
       try { return JSON.parse(JSON.stringify(await task)); }
       finally { if (nativeFlights118[key] === task) delete nativeFlights118[key]; }
     }
+    var detailFlights = Object.create(null);
+    function normalizeExtraItems(list) {
+      return root.HongguoData.unique((list || []).filter(function (x) {
+        return x && id(x.id) === String(x.id) && typeof x.name === 'string';
+      }).map(function (x) {
+        var pic = image(x.pic);
+        return Object.assign({}, x, { key: String(x.id), pic: pic, wallPic: image(x.wallPic) || pic });
+      }));
+    }
+    async function detailMeta(seriesId, refresh, contentType) {
+      var sid = id(seriesId); if (!sid) throw fail('剧集编号无效');
+      var ct = str(contentType);
+      var key = 'meta:' + sid + ':' + (refresh ? '1' : '0');
+      if (detailFlights[key]) return detailFlights[key].then(function (v) { return JSON.parse(JSON.stringify(v)); });
+      var task = (async function () {
+        var session = await connect(false);
+        var result = await envelope(session.base + '/api/directory/detail-meta', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'X-HG-Key': session.token },
+          body: JSON.stringify({ seriesId: sid, refresh: !!refresh, contentType: ct }),
+          timeout: 24
+        });
+        var d = result.data || {};
+        d.relatedWorks = normalizeExtraItems(d.relatedWorks);
+        d.guessLike = normalizeExtraItems(d.guessLike);
+        d.actors = Array.isArray(d.actors) ? d.actors : [];
+        d.reviews = Array.isArray(d.reviews) ? d.reviews : [];
+        d.honors = Array.isArray(d.honors) ? d.honors : [];
+        return d;
+      })();
+      detailFlights[key] = task;
+      try { return JSON.parse(JSON.stringify(await task)); }
+      finally { if (detailFlights[key] === task) delete detailFlights[key]; }
+    }
+    async function reviews(seriesId, cursor, count) {
+      var sid = id(seriesId); if (!sid) throw fail('剧集编号无效');
+      var session = await connect(false);
+      var result = await envelope(session.base + '/api/directory/reviews', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-HG-Key': session.token },
+        body: JSON.stringify({ seriesId: sid, cursor: String(cursor || ''), count: Number(count) || 15 }),
+        timeout: 20
+      });
+      var d = result.data || {};
+      d.items = Array.isArray(d.items) ? d.items : [];
+      return d;
+    }
+    async function guessLike(seriesId, opts) {
+      var sid = id(seriesId); if (!sid) throw fail('剧集编号无效');
+      opts = opts || {};
+      var session = await connect(false);
+      var result = await envelope(session.base + '/api/directory/guess-like', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-HG-Key': session.token },
+        body: JSON.stringify({
+          seriesId: sid,
+          cellId: String(opts.cellId || ''),
+          sessionId: String(opts.sessionId || ''),
+          contentType: String(opts.contentType || ''),
+          excludeIds: Array.isArray(opts.excludeIds) ? opts.excludeIds.slice(0, 60) : [sid]
+        }),
+        timeout: 20
+      });
+      var d = result.data || {};
+      d.items = normalizeExtraItems(d.items);
+      return d;
+    }
+    async function searchSuggest(query) {
+      var q = str(query);
+      if (!q) return { query: '', directHits: [], keywords: [] };
+      var session = await connect(false);
+      var result = await envelope(session.base + '/api/directory/search-suggest', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-HG-Key': session.token },
+        body: JSON.stringify({ query: q }),
+        timeout: 10
+      });
+      var d = result.data || {};
+      d.directHits = normalizeExtraItems(d.directHits);
+      d.keywords = Array.isArray(d.keywords) ? d.keywords : [];
+      return d;
+    }
+    async function searchDiscover(board, refresh) {
+      var session = await connect(false);
+      var result = await envelope(session.base + '/api/directory/search-discover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-HG-Key': session.token },
+        body: JSON.stringify({ board: str(board) || 'ranklist_hot_search_sc', refresh: !!refresh }),
+        timeout: 16
+      });
+      var d = result.data || {};
+      d.items = normalizeExtraItems(d.items);
+      if (d.extraBoards && typeof d.extraBoards === 'object') {
+        Object.keys(d.extraBoards).forEach(function (bk) {
+          d.extraBoards[bk] = normalizeExtraItems(d.extraBoards[bk]);
+        });
+      }
+      d.guessWords = Array.isArray(d.guessWords) ? d.guessWords : [];
+      d.cueWords = Array.isArray(d.cueWords) ? d.cueWords : [];
+      return d;
+    }
     async function health() {
       var session = await connect(true);
       return envelope(session.base + '/api/directory/health', { headers: { 'X-HG-Key': session.token } });
     }
-    return { native: native, health: health, reset: function () { nativeBlocks118 = Object.create(null); }, diagnostic: function () { return { version: 'v24-glass', nativeConnected: !!nativeSession, nativeVersion: (nativeSession && nativeSession.version) || '', signer: (nativeSession && nativeSession.signer) || '', nativeError: nativeError, requests: trace.slice() }; } };
+    return { native: native, detailMeta: detailMeta, reviews: reviews, guessLike: guessLike, searchSuggest: searchSuggest, searchDiscover: searchDiscover, health: health, reset: function () { nativeBlocks118 = Object.create(null); }, diagnostic: function () { return { version: 'v24-glass', nativeConnected: !!nativeSession, nativeVersion: (nativeSession && nativeSession.version) || '', signer: (nativeSession && nativeSession.signer) || '', nativeError: nativeError, requests: trace.slice() }; } };
   }
   root.HGDiscovery117 = { create: create, types: TYPES, boards: BOARDS };
 })(window);
@@ -4913,8 +6246,98 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
   /* ═══════════════════════════════════════════════════════════════════════
      5. LIQUID-GLASS DETAIL SHEET (#detailSheet) + PLAYBACK & EPISODE PICKER
      ═══════════════════════════════════════════════════════════════════════ */
-  var detailOpen = false, currentDetail = null, detailSerial = 0, playSerial = 0, detailBgFlip = false;
-  var pfTimer = 0, webPlayer = null;
+  var detailOpen = false, currentDetail = null, detailStack = [], detailSerial = 0, playSerial = 0, detailBgFlip = false;
+  var pfTimer = 0, webPlayer = null, reviewsModalState = null;
+
+  function formatZhCount(n) {
+    n = Number(n);
+    if (!Number.isFinite(n) || n <= 0) return '--';
+    if (n >= 100000000) return (n / 100000000).toFixed(1).replace(/\.0$/, '') + '亿';
+    if (n >= 10000000) return Math.round(n / 10000) + '万';
+    if (n >= 10000) return (n / 10000).toFixed(1).replace(/\.0$/, '') + '万';
+    return String(Math.round(n));
+  }
+  function renderStarRowHtml(score10) {
+    if (score10 == null || !Number.isFinite(Number(score10)) || Number(score10) <= 0) return '';
+    var stars5 = Math.max(0.5, Math.min(5, Number(score10) / 2));
+    var full = Math.floor(stars5), half = (stars5 - full) >= 0.4 ? 1 : 0;
+    var out = '<span class="hg-rev-stars" aria-label="' + stars5.toFixed(1) + '星">';
+    for (var i = 0; i < 5; i++) {
+      if (i < full) {
+        out += '<svg viewBox="0 0 24 24"><path d="m12 2.8 2.85 5.78 6.38.93-4.62 4.5 1.09 6.36L12 17.36l-5.7 3.01 1.09-6.36-4.62-4.5 6.38-.93L12 2.8Z" fill="#fbbf24"/></svg>';
+      } else if (i === full && half) {
+        out += '<svg viewBox="0 0 24 24"><path d="m12 2.8 2.85 5.78 6.38.93-4.62 4.5 1.09 6.36L12 17.36l-5.7 3.01 1.09-6.36-4.62-4.5 6.38-.93L12 2.8Z" fill="rgba(255,255,255,.22)"/><path d="M12 2.8v14.56l-5.7 3.01 1.09-6.36-4.62-4.5 6.38-.93L12 2.8Z" fill="#fbbf24"/></svg>';
+      } else {
+        out += '<svg viewBox="0 0 24 24"><path d="m12 2.8 2.85 5.78 6.38.93-4.62 4.5 1.09 6.36L12 17.36l-5.7 3.01 1.09-6.36-4.62-4.5 6.38-.93L12 2.8Z" fill="rgba(255,255,255,.22)"/></svg>';
+      }
+    }
+    return out + '</span>';
+  }
+  function buildDetailPosterCardHtml(item, showSeasonBadge) {
+    remember(item);
+    var directUrl = window.HGPictures113 ? window.HGPictures113.browserCover(item.pic || item.wallPic) : String(item.pic || item.wallPic || '');
+    var url = resolveImg(directUrl);
+    var badgeText = showSeasonBadge ? (item.seasonLabel || (item.seasonIndex ? ('第' + item.seasonIndex + '季') : '')) : '';
+    var upcoming = !!item.isSubscribeShell;
+    var metaLine = item.remark || item.subtitle || typeLabel(item.contentType);
+    return '<button type="button" class="hg-rel-card" data-open-nested-id="' + esc(item.id) + '"' + (upcoming ? ' data-upcoming="1"' : '') + '>' +
+      '<div class="cinema-poster-frame">' +
+        '<div class="v24-glass-shimmer' + (url ? '' : ' is-fallback') + '" aria-hidden="true"></div>' +
+        (url ? '<img class="poster" decoding="async" alt="' + esc(item.name) + '" src="' + esc(url) + '"' + (directUrl && directUrl !== url ? ' data-direct="' + esc(directUrl) + '"' : '') + '>' : '') +
+        (badgeText ? '<span class="hg-rel-season' + (upcoming ? ' is-upcoming' : '') + '">' + esc(badgeText) + '</span>' : '') +
+      '</div>' +
+      '<div class="card-title">' + esc(item.name) + '</div>' +
+      (metaLine ? '<div class="card-meta">' + esc(metaLine) + '</div>' : '') +
+    '</button>';
+  }
+  function wireDetailPosterReveal(container) {
+    if (!container) return;
+    var imgs = container.querySelectorAll('img.poster');
+    for (var i = 0; i < imgs.length; i++) {
+      (function (img) {
+        var shimmer = img.previousElementSibling;
+        function markLoaded() {
+          img.classList.add('loaded');
+          if (shimmer) shimmer.classList.add('is-loaded');
+        }
+        function markFailed() {
+          var direct = img.getAttribute('data-direct');
+          if (direct && !img.dataset.triedDirect && img.src !== direct) {
+            img.dataset.triedDirect = '1';
+            img.src = direct;
+            return;
+          }
+          if (shimmer) shimmer.classList.add('is-fallback');
+          img.remove();
+        }
+        img.addEventListener('load', markLoaded, { once: true });
+        img.addEventListener('error', markFailed);
+        if (img.complete) {
+          if (img.naturalWidth > 0) markLoaded();
+          else markFailed();
+        }
+      })(imgs[i]);
+    }
+  }
+  function buildReviewCardHtml(r, idx, forModal) {
+    var initial = String(r.userName || '观').trim().charAt(0) || '观';
+    var avUrl = r.userAvatar ? resolveImg(r.userAvatar) : '';
+    var tag = forModal ? 'div' : 'button';
+    var attrs = forModal ? ' class="hg-review-card"' : ' type="button" class="hg-review-card" data-open-reviews="' + idx + '"';
+    var likeStr = r.likes > 0 ? formatZhCount(r.likes) : '赞';
+    return '<' + tag + attrs + '>' +
+      '<div class="hg-rev-top">' +
+        '<div class="hg-rev-user">' +
+          '<span class="hg-rev-av">' + esc(initial) + (avUrl ? '<img src="' + esc(avUrl) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span>' +
+          '<span class="hg-rev-name">' + esc(r.userName || '红果观众') + '</span>' +
+          renderStarRowHtml(r.score) +
+        '</div>' +
+        '<span class="hg-rev-like"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.4 5.6a5.1 5.1 0 0 0-7.2 0L12 6.8l-1.2-1.2a5.1 5.1 0 0 0-7.2 7.2L12 21l8.4-8.2a5.1 5.1 0 0 0 0-7.2Z"></path></svg>' + esc(likeStr) + '</span>' +
+      '</div>' +
+      '<p class="hg-rev-body">' + esc(r.text || '') + '</p>' +
+      (r.scoreSuffix || r.replies > 0 ? '<div class="hg-rev-foot"><span>' + esc(r.scoreSuffix || '') + '</span><span>' + (r.replies > 0 ? (r.replies + ' 条回复') : '') + '</span></div>' : '') +
+    '</' + tag + '>';
+  }
   var nativeSelectionPage17 = Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 10), nativeSelectionSeq17 = 0;
   function nativeSelectionId17(id) { return 'hongguo_local_' + id + '_play_' + nativeSelectionPage17 + '_' + (++nativeSelectionSeq17).toString(36); }
 
@@ -4954,16 +6377,27 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
     });
   }
 
-  function openDetail(seed) {
+  function openDetail(seed, stackMode) {
     if (!seed || !seed.id) return;
     seed = remember(seed);
+    if (stackMode === 'push' && detailOpen && currentDetail && String(currentDetail.id) !== String(seed.id)) {
+      detailStack.push(savedItem(currentDetail));
+      if (detailStack.length > 10) detailStack.shift();
+    } else if (stackMode !== 'pop') {
+      detailStack = [];
+    }
     var serial = ++detailSerial; ++playSerial;
     currentDetail = Object.assign({}, seed, {
       episodes: [], epPage: 0, descending: false, filterSet: null, filterText: '',
-      loadingEpisodes: true, synopsisExpanded: false, epLocated: false
+      loadingEpisodes: true, synopsisExpanded: false, epLocated: false,
+      loadingMeta: true, metaError: '', aiExpanded: false,
+      detailMeta: null, guessRefreshing: false
     });
     detailOpen = true;
     var sheet = $('detailSheet');
+    ['detailActorsRail', 'detailReviewsRail', 'detailRelatedRail', 'detailGuessGrid'].forEach(function (rid) {
+      var el = $(rid); if (el) el.dataset.renderSig = '';
+    });
     sheet.hidden = false; sheet.setAttribute('aria-hidden', 'false'); sheet.classList.remove('is-closing'); sheet.scrollTop = 0;
     d.body.classList.add('detail-active');
     requestAnimationFrame(function () { sheet.classList.add('active'); });
@@ -4980,12 +6414,19 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
     if (coverUrl) setDetailBackdrop(coverUrl);
 
     renderDetailUI();
+    renderDetailMetaUI();
     navSync();
     loadDetailEpisodes(serial, false);
+    loadDetailMeta(serial, false);
   }
 
   function closeDetail(immediate) {
     if (!detailOpen) return;
+    if (!immediate && detailStack.length) {
+      var prev = detailStack.pop();
+      if (prev && prev.id) { openDetail(prev, 'pop'); return; }
+    }
+    detailStack = [];
     detailOpen = false; detailSerial++; playSerial++; currentDetail = null;
     hidePlayFeedback(true);
     var sheet = $('detailSheet');
@@ -5005,7 +6446,8 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
     if (x.contentType) pills.push('<span class="v24-top-pill">' + esc(typeLabel(x.contentType)) + '</span>');
     if (x.episodes.length) pills.push('<span class="v24-top-pill">全 ' + x.episodes.length + ' 集</span>');
     else if (x.remark) pills.push('<span class="v24-top-pill">' + esc(x.remark) + '</span>');
-    if (x.tags && x.tags[0]) pills.push('<span class="v24-top-pill">' + esc(x.tags[0]) + '</span>');
+    if (x.detailMeta && x.detailMeta.albumStatus) pills.push('<span class="v24-top-pill">' + esc(x.detailMeta.albumStatus) + '</span>');
+    else if (x.tags && x.tags[0]) pills.push('<span class="v24-top-pill">' + esc(x.tags[0]) + '</span>');
     $('detailTopPills').innerHTML = pills.join('');
 
     // Inline dot metadata
@@ -5015,6 +6457,42 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
     else if (x.remark) metas.push(x.remark);
     if (x.idx != null && x.episodes[x.idx]) metas.push('当前 ' + x.episodes[x.idx].name);
     $('detailMeta').innerHTML = metas.map(function (m, i) { return '<span class="' + (i > 0 ? 'meta-dot' : '') + '">' + esc(m) + '</span>'; }).join('');
+
+    // Metrics strip (instant from /api/series + refined by detailMeta)
+    var m = x.detailMeta || {};
+    var scoreValEl = $('metricScoreVal'), scoreLblEl = $('metricScoreLbl');
+    var scoreIco = $('detailMetricsBar') ? $('detailMetricsBar').querySelector('.hg-m-ico.is-score') : null;
+    if (m.score && Number(m.score) > 0) {
+      scoreValEl.textContent = Number(m.score).toFixed(1) + '分';
+      scoreLblEl.textContent = m.scoreCount > 0 ? (formatZhCount(m.scoreCount) + '人评分') : '红果评分';
+      if (scoreIco) scoreIco.classList.add('has-score');
+    } else {
+      scoreValEl.textContent = '暂未开分';
+      scoreLblEl.textContent = '暂无评分';
+      if (scoreIco) scoreIco.classList.remove('has-score');
+    }
+    var hotNum = x.hotScore || x.hotCount || 0;
+    $('metricHotVal').textContent = hotNum > 0 ? formatZhCount(hotNum) : (x.loadingEpisodes ? '…' : '--');
+    var favNum = x.followedCount || m.collectorsCount || 0;
+    $('metricFavVal').textContent = favNum > 0 ? formatZhCount(favNum) : (x.loadingEpisodes && x.loadingMeta ? '…' : '--');
+
+    // Filing / Record number
+    var recEl = $('detailRecordNo');
+    if (recEl) { recEl.hidden = !x.recordNumber; recEl.textContent = x.recordNumber || ''; }
+
+    // Clickable Tags row
+    var tagsEl = $('detailTags');
+    var tagList = Array.isArray(x.tags) && x.tags.length ? x.tags : (x.subtitle ? String(x.subtitle).split(/\s*·\s*/).filter(Boolean) : []);
+    if (tagsEl) {
+      if (tagList.length) {
+        tagsEl.hidden = false;
+        tagsEl.innerHTML = tagList.slice(0, 10).map(function (t) {
+          return '<button type="button" class="hg-tag-chip" data-tag-search="' + esc(t) + '"><span>' + esc(t) + '</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m9 6 6 6-6 6"></path></svg></button>';
+        }).join('');
+      } else {
+        tagsEl.hidden = true; tagsEl.innerHTML = '';
+      }
+    }
 
     // Bottom-left poster chip
     var epBadge = $('detailEpBadge');
@@ -5125,11 +6603,19 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
     if (force) setPlayStatus('正在刷新最新选集…', false);
     try {
       var info = await playApi.series(x.id, !!force);
-      if (serial !== detailSerial || x !== currentDetail) return;
-      var oldBy = {}; x.episodes.forEach(function (e) { oldBy[e.id] = e; });
-      var active = x.episodes[x.idx], recent = store.recent.filter(function (r) { return String(r.id) === String(x.id); })[0];
-      var merged = Object.assign({}, x, info);
-      ['name', 'pic', 'wallPic', 'story', 'subtitle'].forEach(function (k) { if (!info[k] && x[k]) merged[k] = x[k]; });
+      if (serial !== detailSerial || !currentDetail || String(currentDetail.id) !== String(x.id)) return;
+      var cur = currentDetail;
+      var oldBy = {}; (cur.episodes || []).forEach(function (e) { oldBy[e.id] = e; });
+      var active = (cur.episodes || [])[cur.idx], recent = store.recent.filter(function (r) { return String(r.id) === String(cur.id); })[0];
+      var merged = Object.assign({}, cur, info, {
+        detailMeta: cur.detailMeta,
+        loadingMeta: cur.loadingMeta,
+        metaError: cur.metaError,
+        aiExpanded: cur.aiExpanded,
+        guessRefreshing: cur.guessRefreshing
+      });
+      ['name', 'pic', 'wallPic', 'story', 'subtitle', 'contentType'].forEach(function (k) { if (!info[k] && cur[k]) merged[k] = cur[k]; });
+      if ((!info.tags || !info.tags.length) && cur.tags && cur.tags.length) merged.tags = cur.tags;
       merged.episodes = info.episodes.map(function (e) {
         return Object.assign({}, e, { state: (oldBy[e.id] || {}).state || 'idle', error: (oldBy[e.id] || {}).error || '' });
       });
@@ -5139,6 +6625,7 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
       merged.idx = idx >= 0 && idx < merged.episodes.length ? idx : void 0;
       currentDetail = merged; remember(merged);
       renderDetailUI();
+      renderDetailMetaUI();
       setPlayStatus(info.catalogueStale ? info.catalogueWarning : '', false);
       if (force) toast(info.catalogueStale ? '已保留缓存选集' : '选集已更新');
       logDiagnostic('选集目录', merged.episodes.length + ' 集');
@@ -5149,6 +6636,301 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
       renderDetailUI();
       logDiagnostic('选集失败', errorText(e));
     }
+  }
+
+  function renderDetailMetaUI() {
+    var x = currentDetail; if (!x) return;
+    var m = x.detailMeta;
+
+    // 1. Honor / achievement pills
+    var honorsEl = $('detailHonors');
+    if (honorsEl) {
+      var honors = (m && Array.isArray(m.honors)) ? m.honors : [];
+      if (honors.length) {
+        honorsEl.hidden = false;
+        honorsEl.innerHTML = honors.slice(0, 4).map(function (h) {
+          return '<span class="hg-honor-pill"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5 14.9 8l6.1.9-4.4 4.3 1 6.1L12 16.4 6.4 19.3l1-6.1L3 8.9 9.1 8 12 2.5Z"/></svg>' + esc(h.title) + '</span>';
+        }).join('');
+      } else { honorsEl.hidden = true; honorsEl.innerHTML = ''; }
+    }
+
+    // 2. Cast / Actors rail + Author Speak banner
+    var castBlock = $('detailCastBlock'), actorsRail = $('detailActorsRail'), authorBtn = $('detailAuthorSpeak');
+    if (castBlock && actorsRail && authorBtn) {
+      if (x.loadingMeta && !m) {
+        castBlock.hidden = false;
+        if (actorsRail.dataset.renderSig !== 'loading') {
+          actorsRail.dataset.renderSig = 'loading';
+          actorsRail.innerHTML = '<div class="hg-skel-pill"></div><div class="hg-skel-pill"></div>';
+        }
+        authorBtn.hidden = true;
+      } else if (m) {
+        var actors = m.actors || [];
+        var hasSpeak = !!(m.authorSpeak && m.authorSpeak.text);
+        castBlock.hidden = !actors.length && !hasSpeak;
+        if (actors.length) {
+          actorsRail.hidden = false;
+          var aSig = x.id + ':' + actors.map(function (a) { return a.id || a.name; }).join(',');
+          if (actorsRail.dataset.renderSig !== aSig) {
+            actorsRail.dataset.renderSig = aSig;
+            actorsRail.innerHTML = actors.map(function (a, idx) {
+              var initial = String(a.name || '演').charAt(0);
+              var av = a.avatar ? resolveImg(a.avatar) : '';
+              var sub = a.fansCount ? (formatZhCount(a.fansCount) + '粉丝') : (a.bio ? a.bio.slice(0, 22) : (a.verified ? '已入驻红果' : '点击查看作品'));
+              return '<button type="button" class="hg-actor-card" data-actor-idx="' + idx + '">' +
+                '<span class="hg-actor-av">' + esc(initial) + (av ? '<img src="' + esc(av) + '" alt="" decoding="async" onerror="this.remove()">' : '') + '</span>' +
+                '<span class="hg-actor-meta">' +
+                  '<span class="hg-actor-name"><span>' + esc(a.name) + '</span></span>' +
+                  '<span class="hg-actor-role">' + esc(a.role || '主创') + '</span>' +
+                  '<span class="hg-actor-sub">' + esc(sub) + '</span>' +
+                '</span></button>';
+            }).join('');
+          }
+        } else { actorsRail.hidden = true; actorsRail.dataset.renderSig = ''; actorsRail.innerHTML = ''; }
+
+        if (hasSpeak) {
+          authorBtn.hidden = false;
+          $('detailAuthorRole').textContent = '作者有话说';
+          $('detailAuthorSnippet').textContent = m.authorSpeak.text;
+        } else { authorBtn.hidden = true; }
+      } else {
+        castBlock.hidden = true;
+      }
+    }
+
+    // 3. Reviews Section (剧评 · N)
+    var revSec = $('detailReviewsSection'), revRail = $('detailReviewsRail'), aiBox = $('detailAiSummary');
+    if (revSec && revRail) {
+      if (x.loadingMeta && !m) {
+        revSec.hidden = false;
+        $('detailReviewsCount').textContent = '加载中…';
+        $('detailAllReviewsBtn').hidden = true;
+        if (aiBox) aiBox.hidden = true;
+        if (revRail.dataset.renderSig !== 'loading') {
+          revRail.dataset.renderSig = 'loading';
+          revRail.innerHTML = '<div class="hg-skel-rev"></div><div class="hg-skel-rev"></div>';
+        }
+      } else if (m && ((m.reviews && m.reviews.length) || m.reviewsTotal > 0)) {
+        revSec.hidden = false;
+        var totalRev = m.reviewsTotal || m.reviews.length;
+        $('detailReviewsCount').textContent = '· ' + formatZhCount(totalRev);
+        $('detailAllReviewsBtn').hidden = false;
+        if (aiBox) {
+          if (m.aiSummary && m.aiSummary.overall) {
+            aiBox.hidden = false;
+            var dims = m.aiSummary.items || [];
+            aiBox.innerHTML = '<div class="hg-ai-head"><span class="hg-ai-badge">✨ AI 观剧总结</span>' +
+              (dims.length ? '<button type="button" class="hg-ep-mini-btn" id="toggleAiDimsBtn">' + (x.aiExpanded ? '收起维度' : '看点拆解') + '</button>' : '') +
+              '</div><p class="hg-ai-text">' + esc(m.aiSummary.overall) + '</p>' +
+              (x.aiExpanded && dims.length ? '<div class="hg-ai-dims">' + dims.map(function (di) {
+                return '<div class="hg-ai-dim"><b>' + esc(di.dimension) + '</b>' + esc(di.text) + '</div>';
+              }).join('') + '</div>' : '');
+          } else { aiBox.hidden = true; aiBox.innerHTML = ''; }
+        }
+        var rvSig = x.id + ':' + (m.reviews || []).map(function (r) { return r.id || r.userName; }).join(',');
+        if (revRail.dataset.renderSig !== rvSig) {
+          revRail.dataset.renderSig = rvSig;
+          revRail.innerHTML = (m.reviews || []).map(function (r, idx) { return buildReviewCardHtml(r, idx, false); }).join('');
+        }
+      } else {
+        revSec.hidden = true; revRail.dataset.renderSig = ''; revRail.innerHTML = '';
+        if (aiBox) aiBox.hidden = true;
+      }
+    }
+
+    // 4. Related Works (相关作品)
+    var relSec = $('detailRelatedSection'), relRail = $('detailRelatedRail');
+    if (relSec && relRail) {
+      var rel = (m && Array.isArray(m.relatedWorks)) ? m.relatedWorks : [];
+      if (rel.length) {
+        relSec.hidden = false;
+        $('detailAlbumStatus').textContent = m.albumStatus || ('共 ' + rel.length + ' 部相关');
+        var relSig = x.id + ':' + rel.map(function (it) { return it.id; }).join(',');
+        if (relRail.dataset.renderSig !== relSig) {
+          relRail.dataset.renderSig = relSig;
+          relRail.innerHTML = rel.map(function (it) { return buildDetailPosterCardHtml(it, true); }).join('');
+          wireDetailPosterReveal(relRail);
+        }
+      } else { relSec.hidden = true; relRail.dataset.renderSig = ''; relRail.innerHTML = ''; }
+    }
+
+    // 5. Guess You Like (猜你喜欢)
+    var gSec = $('detailGuessSection'), gGrid = $('detailGuessGrid'), gRef = $('detailGuessRefreshBtn');
+    if (gSec && gGrid) {
+      var rawGuess = (m && Array.isArray(m.guessLike)) ? m.guessLike : [];
+      var guess = rawGuess.filter(function (it) {
+        if (!it || !it.id || !it.name) return false;
+        var p = String(it.pic || '').toLowerCase().split('?')[0];
+        if (!p || p.endsWith('.heic') || p.endsWith('.heif')) return false;
+        return Number(it.total) > 0 || !!it.contentType || !!it.remark;
+      });
+      if (!guess.length && rawGuess.length) guess = rawGuess;
+      if (x.loadingMeta && !m) {
+        gSec.hidden = false;
+        if (gRef) gRef.hidden = true;
+        if (gGrid.dataset.renderSig !== 'loading') {
+          gGrid.dataset.renderSig = 'loading';
+          gGrid.innerHTML = '<div class="skel-card"><div class="cinema-poster-frame"><div class="v24-glass-shimmer"></div></div></div>'.repeat(3);
+        }
+      } else if (guess.length) {
+        gSec.hidden = false;
+        if (gRef) { gRef.hidden = false; gRef.classList.toggle('is-spinning', !!x.guessRefreshing); }
+        var gSig = x.id + ':' + guess.map(function (it) { return it.id; }).join(',');
+        if (gGrid.dataset.renderSig !== gSig) {
+          gGrid.dataset.renderSig = gSig;
+          gGrid.innerHTML = guess.map(function (it) { return buildDetailPosterCardHtml(it, false); }).join('');
+          wireDetailPosterReveal(gGrid);
+        }
+      } else { gSec.hidden = true; gGrid.dataset.renderSig = ''; gGrid.innerHTML = ''; }
+    }
+
+    // 6. Unobtrusive retry banner if detail-meta failed
+    var errEl = $('detailMetaError');
+    if (errEl) {
+      errEl.hidden = !x.metaError || !!m;
+      if (x.metaError) $('detailMetaErrorMsg').textContent = '演职员/剧评暂未加载：' + x.metaError;
+    }
+  }
+
+  async function loadDetailMeta(serial, force) {
+    var x = currentDetail; if (!x) return;
+    x.loadingMeta = true; x.metaError = '';
+    renderDetailMetaUI();
+    try {
+      await ensureLocal(false);
+      var api = getDiscoverApi();
+      var meta = await api.detailMeta(x.id, !!force, x.contentType || '');
+      if (serial !== detailSerial || !currentDetail || String(currentDetail.id) !== String(x.id)) return;
+      currentDetail.detailMeta = meta;
+      currentDetail.loadingMeta = false;
+      currentDetail.metaError = '';
+      renderDetailUI();
+      renderDetailMetaUI();
+      logDiagnostic('详情扩展', '演职员 ' + (meta.actors || []).length + ' · 剧评 ' + (meta.reviewsTotal || 0) + ' · 推荐 ' + (meta.guessLike || []).length);
+    } catch (e) {
+      if (serial !== detailSerial || !currentDetail || String(currentDetail.id) !== String(x.id)) return;
+      currentDetail.loadingMeta = false;
+      currentDetail.metaError = errorText(e);
+      renderDetailMetaUI();
+      logDiagnostic('详情扩展失败', currentDetail.metaError);
+    }
+  }
+
+  async function refreshGuessLike() {
+    var x = currentDetail;
+    if (!x || !x.detailMeta || x.guessRefreshing) return;
+    var serial = detailSerial;
+    x.guessRefreshing = true;
+    renderDetailMetaUI();
+    try {
+      var m = x.detailMeta, st = m.guessLikeState || {};
+      var exclude = [x.id].concat((m.relatedWorks || []).map(function (r) { return r.id; })).concat((m.guessLike || []).map(function (g) { return g.id; }));
+      var res = await getDiscoverApi().guessLike(x.id, { cellId: st.cellId || '', sessionId: st.sessionId || '', excludeIds: exclude, contentType: x.contentType || '' });
+      if (serial !== detailSerial || !currentDetail || String(currentDetail.id) !== String(x.id)) return;
+      if (res.items && res.items.length) {
+        currentDetail.detailMeta.guessLike = res.items;
+        currentDetail.detailMeta.guessLikeState = { cellId: res.cellId || st.cellId, sessionId: res.sessionId || '', hasMore: !!res.hasMore };
+      } else {
+        toast('暂时没有更多推荐了');
+      }
+    } catch (e) {
+      if (serial === detailSerial && currentDetail && String(currentDetail.id) === String(x.id)) toast('换一批失败：' + errorText(e));
+    } finally {
+      if (serial === detailSerial && currentDetail && String(currentDetail.id) === String(x.id)) {
+        currentDetail.guessRefreshing = false;
+        renderDetailMetaUI();
+      }
+    }
+  }
+
+  function openAuthorSpeakModal() {
+    var x = currentDetail, sp = x && x.detailMeta && x.detailMeta.authorSpeak;
+    if (!sp) return;
+    var av = sp.avatar ? resolveImg(sp.avatar) : '';
+    var initial = String(sp.author || '官').charAt(0);
+    pushLayer('author-speak', '作者有话说',
+      '<div class="hg-actor-modal-head">' +
+        '<span class="hg-actor-av">' + esc(initial) + (av ? '<img src="' + esc(av) + '" alt="" onerror="this.remove()">' : '') + '</span>' +
+        '<div><div style="font-size:16px;font-weight:760">' + esc(sp.author || '官方出品方') + '</div>' +
+        '<div style="font-size:12px;color:rgba(255,255,255,.58);margin-top:3px">' + esc(sp.role || '出品方') + '</div></div>' +
+      '</div>' +
+      '<p class="hg-actor-modal-bio">' + esc(sp.text) + '</p>', true);
+  }
+
+  function openActorModal(idx) {
+    var x = currentDetail, list = x && x.detailMeta && x.detailMeta.actors;
+    var a = list && list[idx]; if (!a) return;
+    var av = a.avatar ? resolveImg(a.avatar) : '';
+    var initial = String(a.name || '演').charAt(0);
+    var sub = [a.role, a.fansCount ? (formatZhCount(a.fansCount) + '粉丝') : '', a.verified ? '已入驻红果' : ''].filter(Boolean).join(' · ');
+    pushLayer('actor', a.name,
+      '<div class="hg-actor-modal-head">' +
+        '<span class="hg-actor-av">' + esc(initial) + (av ? '<img src="' + esc(av) + '" alt="" onerror="this.remove()">' : '') + '</span>' +
+        '<div><div style="font-size:18px;font-weight:800">' + esc(a.name) + '</div>' +
+        '<div style="font-size:12.5px;color:rgba(255,255,255,.64);margin-top:4px">' + esc(sub || '演职员') + '</div></div>' +
+      '</div>' +
+      '<p class="hg-actor-modal-bio">' + esc(a.bio || '点击下方按钮可检索 TA 参演或关联的红果短剧作品。') + '</p>' +
+      '<div style="display:flex;justify-content:flex-end;gap:10px">' +
+        '<button type="button" class="glass-pill-btn primary" data-actor-search="' + esc(a.name) + '">搜索 TA 的相关作品</button>' +
+      '</div>', true);
+  }
+
+  function openReviewsModal() {
+    var x = currentDetail, m = x && x.detailMeta; if (!x || !m) return;
+    reviewsModalState = {
+      seriesId: x.id,
+      items: (m.reviews || []).slice(),
+      total: m.reviewsTotal || (m.reviews || []).length,
+      cursor: m.reviewsCursor || '',
+      hasMore: !!m.reviewsHasMore,
+      loading: false
+    };
+    var aiHtml = (m.aiSummary && m.aiSummary.overall)
+      ? '<div class="hg-ai-summary"><div class="hg-ai-head"><span class="hg-ai-badge">✨ AI 观剧总结</span></div><p class="hg-ai-text">' + esc(m.aiSummary.overall) + '</p>' +
+        ((m.aiSummary.items && m.aiSummary.items.length) ? '<div class="hg-ai-dims">' + m.aiSummary.items.map(function (di) { return '<div class="hg-ai-dim"><b>' + esc(di.dimension) + '</b>' + esc(di.text) + '</div>'; }).join('') + '</div>' : '') + '</div>'
+      : '';
+    var tagsHtml = (m.reviewTags && m.reviewTags.length)
+      ? '<div class="hg-rev-filter-row">' + m.reviewTags.map(function (t) { return '<span class="hg-rev-ftag">' + esc(t.name) + (t.count ? ' · ' + t.count : '') + '</span>'; }).join('') + '</div>'
+      : '';
+    pushLayer('reviews', x.name + ' · 全部剧评 (' + formatZhCount(reviewsModalState.total) + ')',
+      aiHtml + tagsHtml + '<div class="hg-rev-modal-list" id="reviewsModalList"></div>' +
+      '<div id="reviewsModalFoot" style="margin-top:16px;text-align:center"></div>', false);
+    renderReviewsModalList();
+  }
+  function renderReviewsModalList() {
+    var s = reviewsModalState, listEl = $('reviewsModalList'), footEl = $('reviewsModalFoot');
+    if (!s || !listEl || !footEl) return;
+    listEl.innerHTML = s.items.length
+      ? s.items.map(function (r, i) { return buildReviewCardHtml(r, i, true); }).join('')
+      : '<div class="hg-ep-state">暂无更多剧评</div>';
+    if (s.loading) footEl.innerHTML = '<span style="font-size:12.5px;color:rgba(255,255,255,.64)">正在加载更多剧评…</span>';
+    else if (s.hasMore) footEl.innerHTML = '<button type="button" class="glass-pill-btn primary" id="reviewsLoadMoreBtn">加载更多剧评 (' + s.items.length + '/' + formatZhCount(s.total) + ')</button>';
+    else footEl.innerHTML = '<span style="font-size:12px;color:rgba(255,255,255,.46)">已展示全部加载剧评</span>';
+  }
+  async function loadMoreModalReviews() {
+    var s = reviewsModalState; if (!s || s.loading || !s.hasMore) return;
+    s.loading = true; renderReviewsModalList();
+    try {
+      var res = await getDiscoverApi().reviews(s.seriesId, s.cursor, 15);
+      if (reviewsModalState !== s) return;
+      var seen = Object.create(null);
+      s.items.forEach(function (r) { if (r.id) seen[r.id] = 1; });
+      (res.items || []).forEach(function (r) { if (!r.id || !seen[r.id]) { if (r.id) seen[r.id] = 1; s.items.push(r); } });
+      s.cursor = res.cursor || '';
+      s.hasMore = !!res.hasMore && !!(res.items && res.items.length) && !!s.cursor;
+      if (res.total) s.total = res.total;
+    } catch (e) {
+      if (reviewsModalState === s) toast('加载更多剧评失败：' + errorText(e));
+    } finally {
+      if (reviewsModalState === s) { s.loading = false; renderReviewsModalList(); }
+    }
+  }
+  function openSearchWithKeyword(kw) {
+    kw = String(kw || '').trim(); if (!kw) return;
+    while (layers.length) popLayer();
+    if (detailOpen) closeDetail(true);
+    openSearchDialog();
+    runSearch(kw, false);
   }
 
   function recordPlayback(x, index, position, duration) {
@@ -5231,6 +7013,9 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
   function pushLayer(type, title, bodyHtml, compact) {
     var wrap = d.createElement('div');
     wrap.className = 'hg-layer';
+    wrap.setAttribute('role', 'dialog');
+    wrap.setAttribute('aria-modal', 'true');
+    wrap.setAttribute('aria-label', title || '');
     wrap.innerHTML = '<div class="hg-layer-card' + (compact ? ' compact' : '') + '">' +
       '<div class="hg-layer-head"><h2>' + esc(title) + '</h2>' +
       '<button type="button" class="v24-circle-glass v24-sm" data-layer-close aria-label="关闭"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"></path></svg></button>' +
@@ -5243,6 +7028,7 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
   function popLayer() {
     var l = layers.pop(); if (!l) return;
     if (l.type === 'web-player') stopWebPlayer();
+    if (l.type === 'reviews') reviewsModalState = null;
     if (l.el.parentNode) l.el.parentNode.removeChild(l.el);
   }
   function confirmAction(title, msg, fn) {
@@ -5372,71 +7158,325 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
   }
 
   /* ═══════════════════════════════════════════════════════════════════════
-     7. LIQUID-GLASS SEARCH DIALOG (#cinemaSearchDialog)
+     7. APP-STYLE LIQUID-GLASS SEARCH DIALOG (#cinemaSearchDialog)
      ═══════════════════════════════════════════════════════════════════════ */
   var searchOpen = false, searchState = null, searchSerial = 0;
-  function openSearchDialog() {
-    if (searchOpen) return;
-    searchOpen = true;
-    searchState = { keyword: '', page: 0, items: [], hasMore: true, loading: false, exact: false };
-    var dlg = $('cinemaSearchDialog');
-    dlg.hidden = false; dlg.setAttribute('aria-hidden', 'false');
-    d.body.classList.add('cinema-search-open');
-    $('searchInput').value = '';
-    $('searchResults').innerHTML = ''; $('searchEnd').innerHTML = '';
-    $('searchStatus').hidden = true; $('searchMatchCount').textContent = '';
-    $('searchExactBtn').classList.remove('active'); $('searchExactBtn').textContent = '显示全部相关';
-    renderSearchHistory();
-    $('searchHistory').hidden = false;
-    navSync();
-    if (!tv) setTimeout(function () { try { $('searchInput').focus(); } catch (e) {} }, 40);
+  var suggestSerial = 0, suggestTimer = 0;
+  var searchDiscoverCache = {
+    loaded: false, loading: false, placeholder: '', cueWords: [], guessWords: [],
+    guessOffset: 0, activeBoard: 'ranklist_hot_search_sc', boards: Object.create(null), boardLoading: Object.create(null)
+  };
+
+  function highlightRangesHtml(text, ranges, fallbackKw) {
+    var s = String(text || '');
+    if (!s) return '';
+    if (Array.isArray(ranges) && ranges.length) {
+      var sorted = ranges.slice().filter(function (p) { return Array.isArray(p) && p.length >= 2 && p[1] > 0; })
+        .sort(function (a, b) { return a[0] - b[0]; });
+      var out = '', pos = 0;
+      for (var i = 0; i < sorted.length; i++) {
+        var st = Math.max(pos, Math.min(s.length, Number(sorted[i][0]) || 0));
+        var en = Math.max(st, Math.min(s.length, (Number(sorted[i][0]) || 0) + (Number(sorted[i][1]) || 0)));
+        if (st > pos) out += esc(s.slice(pos, st));
+        if (en > st) out += '<mark class="hg-hl">' + esc(s.slice(st, en)) + '</mark>';
+        pos = en;
+      }
+      if (pos < s.length) out += esc(s.slice(pos));
+      return out;
+    }
+    var kw = String(fallbackKw || '').trim();
+    if (!kw) return esc(s);
+    var lowerS = s.toLowerCase(), lowerK = kw.toLowerCase(), idx = lowerS.indexOf(lowerK);
+    if (idx < 0) return esc(s);
+    return esc(s.slice(0, idx)) + '<mark class="hg-hl">' + esc(s.slice(idx, idx + kw.length)) + '</mark>' + esc(s.slice(idx + kw.length));
   }
-  function closeSearchDialog() {
-    if (!searchOpen) return;
-    searchOpen = false; searchSerial++; searchState = null;
-    var dlg = $('cinemaSearchDialog');
-    dlg.hidden = true; dlg.setAttribute('aria-hidden', 'true');
-    d.body.classList.remove('cinema-search-open');
+
+  function setSearchView(mode) {
+    var landing = $('searchLandingPane'), sug = $('searchSuggestPane'), res = $('searchResultPane');
+    if (landing) landing.hidden = mode !== 'landing';
+    if (sug) sug.hidden = mode !== 'suggest';
+    if (res) res.hidden = mode !== 'results';
+    if (searchState) searchState.mode = mode;
   }
+
+  function updateSearchClearBtn() {
+    var inp = $('searchInput'), clr = $('searchClearBtn');
+    if (clr && inp) clr.hidden = !inp.value;
+  }
+
+  function applyHomeSearchPlaceholder() {
+    var ph = searchDiscoverCache.placeholder;
+    if (!ph) return;
+    var inp = $('searchInput');
+    if (inp) inp.placeholder = ph;
+    var homePill = $('cinemaSearchOpen');
+    if (homePill) {
+      var sp = homePill.querySelector('span');
+      if (sp) sp.textContent = '大家都在搜：' + ph;
+    }
+  }
+
   function renderSearchHistory() {
     var box = $('searchHistory'); if (!box) return;
     var words = store.keywords.filter(function (k) { return typeof k === 'string' && k.trim(); });
-    if (!words.length) { box.innerHTML = '<div class="hg-history-head"><span>最近搜索</span></div><p style="margin:4px 0 0;font-size:12px;color:rgba(255,255,255,.46)">输入短剧名称、分享链接或剧集 ID 立即检索</p>'; return; }
-    box.innerHTML = '<div class="hg-history-head"><span>最近搜索</span><button type="button" id="clearHistoryBtn" style="color:rgba(255,255,255,.68);font-size:12px">清空</button></div>' +
+    if (!words.length) { box.hidden = true; box.innerHTML = ''; return; }
+    box.hidden = false;
+    box.innerHTML = '<div class="hg-history-head"><strong>搜索历史</strong><button type="button" id="clearHistoryBtn" class="hg-history-clear-ico" aria-label="清空搜索历史"><svg viewBox="0 0 24 24"><path d="M4 7h16M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2m-8 0 1 12a1 1 0 0 0 1 1h6a1 1 0 0 0 1-1l1-12"></path></svg></button></div>' +
       '<div class="hg-history-chips">' + words.map(function (k) {
         return '<span class="hg-history-chip"><button type="button" class="hg-history-term" data-search-kw="' + esc(k) + '">' + esc(k) + '</button>' +
           '<button type="button" class="hg-history-del" data-del-kw="' + esc(k) + '" aria-label="删除"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"></path></svg></button></span>';
       }).join('') + '</div>';
   }
-  function buildSearchHitHtml(x) {
+
+  function renderSearchGuessWords() {
+    var box = $('searchGuessBox'), grid = $('searchGuessGrid');
+    if (!box || !grid) return;
+    var pool = searchDiscoverCache.guessWords || [];
+    if (!pool.length) { box.hidden = true; return; }
+    box.hidden = false;
+    var start = searchDiscoverCache.guessOffset % pool.length;
+    var shown = [];
+    for (var i = 0; i < Math.min(6, pool.length); i++) shown.push(pool[(start + i) % pool.length]);
+    grid.innerHTML = shown.map(function (w) {
+      var badge = w.tag ? '<span class="hg-gw-tag' + (w.tag === '热' ? ' is-hot' : ' is-new') + '">' + esc(w.tag) + '</span>' : '';
+      return '<button type="button" class="hg-gw-item" data-search-kw="' + esc(w.text) + '"><span>' + esc(w.text) + '</span>' + badge + '</button>';
+    }).join('');
+  }
+
+  function renderSearchRankGrid() {
+    var grid = $('searchRankGrid'), tabs = $('searchRankTabs');
+    if (!grid) return;
+    var active = searchDiscoverCache.activeBoard || 'ranklist_hot_search_sc';
+    if (tabs) {
+      var btns = tabs.querySelectorAll('.hg-rank-tab');
+      for (var i = 0; i < btns.length; i++) btns[i].classList.toggle('active', btns[i].getAttribute('data-srank-board') === active);
+    }
+    var items = searchDiscoverCache.boards[active];
+    if (!items) {
+      if (searchDiscoverCache.loading || searchDiscoverCache.boardLoading[active]) {
+        grid.innerHTML = '<div class="skel-card"><div class="cinema-poster-frame"><div class="v24-glass-shimmer"></div></div></div>'.repeat(6);
+      } else {
+        grid.innerHTML = '<div class="hg-ep-state" style="grid-column:1/-1">排行榜暂未加载 <button type="button" class="glass-pill-btn" data-srank-retry>重试</button></div>';
+      }
+      return;
+    }
+    if (!items.length) {
+      grid.innerHTML = '<div class="hg-ep-state" style="grid-column:1/-1">当前榜单暂无内容</div>';
+      return;
+    }
+    var isSubBoard = active === 'ranklist_subscribe';
+    grid.innerHTML = items.slice(0, 9).map(function (it, idx) {
+      remember(it);
+      var directUrl = window.HGPictures113 ? window.HGPictures113.browserCover(it.pic || it.wallPic) : String(it.pic || it.wallPic || '');
+      var url = resolveImg(directUrl);
+      var rankNo = idx + 1;
+      var rankCls = rankNo <= 3 ? (' is-top-' + rankNo) : '';
+      var topBadge = isSubBoard ? '预约' : (it.tagBadge || '');
+      var heatLine = it.heatText || (isSubBoard ? (it.recText || '即将上线') : (it.recText || ''));
+      var subLine = isSubBoard ? (it.recText || '即将上线') : (it.recText || it.remark || it.subtitle || typeLabel(it.contentType));
+      var attr = (isSubBoard || it.isSubscribeShell) ? (' data-srank-upcoming="' + esc(it.name) + '"') : (' data-open-id="' + esc(it.id) + '"');
+      return '<button type="button" class="hg-rank-card"' + attr + '>' +
+        '<div class="cinema-poster-frame">' +
+          '<div class="v24-glass-shimmer' + (url ? '' : ' is-fallback') + '" aria-hidden="true"></div>' +
+          (url ? '<img class="poster" decoding="async" alt="' + esc(it.name) + '" src="' + esc(url) + '"' + (directUrl && directUrl !== url ? ' data-direct="' + esc(directUrl) + '"' : '') + '>' : '') +
+          '<span class="hg-rank-no' + rankCls + '">' + rankNo + '</span>' +
+          (topBadge ? '<span class="hg-rank-tag' + (isSubBoard ? ' is-sub' : '') + '">' + esc(topBadge) + '</span>' : '') +
+          (heatLine ? '<span class="hg-rank-heat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12.3 2.5c.4 2.7-1.2 4.7-2.6 6.2-1.4 1.5-2.7 3-2.7 5.3a5 5 0 0 0 10 0c0-3-1.8-5.4-3.1-7.1-.3 1.4-1.2 2.4-2.2 2.9.6-2.3.9-4.7.6-7.3Z"/></svg>' + esc(heatLine) + '</span>' : '') +
+        '</div>' +
+        '<div class="hg-rank-title">' + esc(it.name) + '</div>' +
+        '<div class="hg-rank-sub">' + esc(subLine) + '</div>' +
+      '</button>';
+    }).join('');
+    wireDetailPosterReveal(grid);
+  }
+
+  async function ensureSearchDiscover(board, force) {
+    board = board || searchDiscoverCache.activeBoard || 'ranklist_hot_search_sc';
+    if (!force && searchDiscoverCache.boards[board] && (board !== 'ranklist_hot_search_sc' || searchDiscoverCache.loaded)) {
+      if (searchOpen) { renderSearchGuessWords(); renderSearchRankGrid(); }
+      return;
+    }
+    if (searchDiscoverCache.boardLoading[board]) return;
+    searchDiscoverCache.boardLoading[board] = true;
+    if (board === 'ranklist_hot_search_sc') searchDiscoverCache.loading = true;
+    if (searchOpen) renderSearchRankGrid();
+    try {
+      await ensureLocal(false);
+      var d0 = await getDiscoverApi().searchDiscover(board, !!force);
+      searchDiscoverCache.boards[board] = (d0.items || []).map(remember);
+      if (d0.extraBoards) {
+        Object.keys(d0.extraBoards).forEach(function (bk) {
+          searchDiscoverCache.boards[bk] = (d0.extraBoards[bk] || []).map(remember);
+        });
+      }
+      if (d0.placeholder) {
+        searchDiscoverCache.placeholder = d0.placeholder;
+        applyHomeSearchPlaceholder();
+      }
+      if (d0.guessWords && d0.guessWords.length) {
+        searchDiscoverCache.guessWords = d0.guessWords;
+        searchDiscoverCache.loaded = true;
+      }
+      if (d0.cueWords && d0.cueWords.length) searchDiscoverCache.cueWords = d0.cueWords;
+    } catch (e) {
+      logDiagnostic('搜索发现失败', errorText(e));
+    } finally {
+      searchDiscoverCache.boardLoading[board] = false;
+      if (board === 'ranklist_hot_search_sc') searchDiscoverCache.loading = false;
+      if (searchOpen) { renderSearchGuessWords(); renderSearchRankGrid(); }
+    }
+  }
+
+  function scheduleSearchSuggest(val) {
+    clearTimeout(suggestTimer);
+    var q = String(val || '').trim();
+    updateSearchClearBtn();
+    if (!searchOpen) return;
+    if (!q) {
+      suggestSerial++;
+      setSearchView('landing');
+      return;
+    }
+    setSearchView('suggest');
+    var listEl = $('searchSuggestList');
+    if (listEl && !listEl.children.length) {
+      listEl.innerHTML = '<div class="hg-sug-loading">正在联想匹配…</div>';
+    }
+    suggestTimer = setTimeout(function () { fetchSearchSuggest(q); }, 180);
+  }
+
+  async function fetchSearchSuggest(q) {
+    var seq = ++suggestSerial;
+    try {
+      await ensureLocal(false);
+      var data = await getDiscoverApi().searchSuggest(q);
+      if (!searchOpen || seq !== suggestSerial || (searchState && searchState.mode !== 'suggest')) return;
+      renderSearchSuggest(q, data);
+    } catch (e) {
+      if (!searchOpen || seq !== suggestSerial) return;
+      var listEl = $('searchSuggestList');
+      if (listEl) listEl.innerHTML = '<button type="button" class="hg-sug-row" data-search-kw="' + esc(q) + '"><svg class="hg-sug-ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg><span class="hg-sug-kw">直接搜索「<mark class="hg-hl">' + esc(q) + '</mark>」</span></button>';
+    }
+  }
+
+  function renderSearchSuggest(q, data) {
+    var listEl = $('searchSuggestList'); if (!listEl) return;
+    var hits = (data && data.directHits) || [];
+    var kws = (data && data.keywords) || [];
+    var html = [];
+    hits.forEach(function (it) {
+      remember(it);
+      var directUrl = window.HGPictures113 ? window.HGPictures113.browserCover(it.pic || it.wallPic) : String(it.pic || it.wallPic || '');
+      var url = resolveImg(directUrl);
+      html.push('<button type="button" class="hg-sug-hit" data-open-id="' + esc(it.id) + '">' +
+        '<svg class="hg-sug-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>' +
+        '<span class="hg-sug-poster"><span class="v24-glass-shimmer' + (url ? '' : ' is-fallback') + '" aria-hidden="true"></span>' +
+          (url ? '<img class="poster" decoding="async" alt="" src="' + esc(url) + '"' + (directUrl && directUrl !== url ? ' data-direct="' + esc(directUrl) + '"' : '') + '>' : '') +
+        '</span>' +
+        '<span class="hg-sug-meta">' +
+          '<span class="hg-sug-title">' + highlightRangesHtml(it.name, it.highlights, q) + '</span>' +
+          '<span class="hg-sug-abs">' + esc(it.abstract || [typeLabel(it.contentType), it.remark].filter(Boolean).join(' · ')) + '</span>' +
+        '</span>' +
+        '<span class="hg-sug-go">直达</span>' +
+      '</button>');
+    });
+    kws.forEach(function (k) {
+      html.push('<button type="button" class="hg-sug-row" data-search-kw="' + esc(k.text) + '">' +
+        '<svg class="hg-sug-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>' +
+        '<span class="hg-sug-kw">' + highlightRangesHtml(k.text, k.highlights, q) + '</span>' +
+      '</button>');
+    });
+    if (!html.length) {
+      html.push('<button type="button" class="hg-sug-row" data-search-kw="' + esc(q) + '">' +
+        '<svg class="hg-sug-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.8-3.8"></path></svg>' +
+        '<span class="hg-sug-kw">搜索「<mark class="hg-hl">' + esc(q) + '</mark>」</span>' +
+      '</button>');
+    }
+    listEl.innerHTML = html.join('');
+    wireDetailPosterReveal(listEl);
+  }
+
+  function openSearchDialog() {
+    if (searchOpen) return;
+    searchOpen = true;
+    searchState = { keyword: '', page: 0, items: [], hasMore: true, loading: false, exact: false, typeFilter: 'all', mode: 'landing' };
+    var dlg = $('cinemaSearchDialog');
+    dlg.hidden = false; dlg.setAttribute('aria-hidden', 'false');
+    dlg.scrollTop = 0;
+    d.body.classList.add('cinema-search-open');
+    $('searchInput').value = '';
+    if (searchDiscoverCache.placeholder) $('searchInput').placeholder = searchDiscoverCache.placeholder;
+    updateSearchClearBtn();
+    $('searchResults').innerHTML = ''; $('searchEnd').innerHTML = '';
+    $('searchStatus').hidden = true;
+    $('searchExactBtn').classList.remove('active'); $('searchExactBtn').textContent = '仅同名';
+    renderSearchHistory();
+    renderSearchGuessWords();
+    renderSearchRankGrid();
+    setSearchView('landing');
+    ensureSearchDiscover(searchDiscoverCache.activeBoard, false);
+    navSync();
+    if (!tv) setTimeout(function () { try { $('searchInput').focus(); } catch (e) {} }, 60);
+  }
+  function closeSearchDialog() {
+    if (!searchOpen) return;
+    clearTimeout(suggestTimer);
+    searchOpen = false; searchSerial++; suggestSerial++; searchState = null;
+    var dlg = $('cinemaSearchDialog');
+    dlg.hidden = true; dlg.setAttribute('aria-hidden', 'true');
+    d.body.classList.remove('cinema-search-open');
+  }
+  function buildSearchHitHtml(x, kw) {
     remember(x);
-    var url = resolveImg(x.pic || x.wallPic);
+    var directUrl = window.HGPictures113 ? window.HGPictures113.browserCover(x.pic || x.wallPic) : String(x.pic || x.wallPic || '');
+    var url = resolveImg(directUrl);
+    var metaParts = [typeLabel(x.contentType), x.remark, x.heatText || x.recText, x.subtitle].filter(Boolean);
     return '<button type="button" class="search-hit" data-open-id="' + esc(x.id) + '">' +
-      '<span class="hit-pic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="3"></rect><path d="m10 9 5 3-5 3z"></path></svg>' +
-      (url ? '<img src="' + esc(url) + '" alt="" loading="lazy" onerror="this.remove()">' : '') + '</span>' +
-      '<span class="hit-text"><h3>' + esc(x.name) + '</h3>' +
-      '<p class="hit-meta">' + esc([typeLabel(x.contentType), x.subtitle, x.remark].filter(Boolean).join(' · ') || '红果短剧') + '</p>' +
+      '<span class="hit-pic"><span class="v24-glass-shimmer' + (url ? '' : ' is-fallback') + '" aria-hidden="true"></span>' +
+      (url ? '<img class="poster" decoding="async" alt="" src="' + esc(url) + '"' + (directUrl && directUrl !== url ? ' data-direct="' + esc(directUrl) + '"' : '') + '>' : '') +
+      (x.tagBadge ? '<span class="hg-rank-tag">' + esc(x.tagBadge) + '</span>' : '') + '</span>' +
+      '<span class="hit-text"><h3>' + highlightRangesHtml(x.name, null, kw) + '</h3>' +
+      '<p class="hit-meta">' + esc(metaParts.join(' · ') || '红果短剧') + '</p>' +
       '<p class="hit-story">' + esc(x.story || '点击查看选集目录并播放') + '</p></span></button>';
   }
   function renderSearchResults() {
     var s = searchState; if (!s) return;
+    var chipsEl = $('searchTypeChips');
+    if (chipsEl) {
+      var counts = { all: s.items.length, drama: 0, manju: 0, ai: 0 };
+      s.items.forEach(function (it) { if (counts[it.contentType] != null) counts[it.contentType]++; });
+      var chipDefs = [['all', '全部'], ['drama', '真人剧'], ['manju', '漫剧'], ['ai', 'AI 剧']];
+      chipsEl.innerHTML = chipDefs.filter(function (c) { return c[0] === 'all' || counts[c[0]] > 0; }).map(function (c) {
+        return '<button type="button" class="v24-sub-chip' + (s.typeFilter === c[0] ? ' active' : '') + '" data-search-type="' + c[0] + '">' + c[1] + ' (' + counts[c[0]] + ')</button>';
+      }).join('');
+    }
     var kwLow = s.keyword.toLowerCase();
-    var rows = s.exact ? s.items.filter(function (x) { return String(x.name || '').trim().toLowerCase() === kwLow; }) : s.items;
-    $('searchResults').innerHTML = rows.length
-      ? rows.map(buildSearchHitHtml).join('')
-      : '<div class="hg-ep-state">' + (s.exact ? '当前结果中暂无完全同名短剧，可切回显示全部相关' : '暂无匹配短剧，可换用更短关键词') + '</div>';
-    $('searchMatchCount').textContent = s.exact ? ('共 ' + s.items.length + ' 部 · 精确同名 ' + rows.length + ' 部') : ('已找到 ' + s.items.length + ' 部作品');
+    var rows = s.items.filter(function (x) {
+      if (s.typeFilter !== 'all' && x.contentType !== s.typeFilter) return false;
+      if (s.exact && String(x.name || '').trim().toLowerCase() !== kwLow) return false;
+      return true;
+    });
+    var resEl = $('searchResults');
+    resEl.innerHTML = rows.length
+      ? rows.map(function (x) { return buildSearchHitHtml(x, s.keyword); }).join('')
+      : '<div class="hg-ep-state">' + (s.exact ? '当前结果中暂无完全同名短剧，可取消「仅同名」' : '暂无匹配短剧，可换用更短关键词') + '</div>';
+    wireDetailPosterReveal(resEl);
   }
   async function runSearch(kw, force) {
-    kw = String(kw || '').trim(); if (!kw || !searchState) return;
+    kw = String(kw || '').trim();
+    if (!kw && searchDiscoverCache.placeholder) kw = searchDiscoverCache.placeholder;
+    if (!kw || !searchState) return;
+    clearTimeout(suggestTimer); suggestSerial++;
     var s = searchState;
-    s.keyword = kw; s.page = 0; s.items = []; s.hasMore = true; s.loading = false; s.force = !!force;
+    s.keyword = kw; s.page = 0; s.items = []; s.hasMore = true; s.loading = false; s.force = !!force; s.typeFilter = 'all';
     searchSerial++;
     $('searchInput').value = kw; $('searchInput').blur();
-    $('searchHistory').hidden = true;
+    updateSearchClearBtn();
+    setSearchView('results');
     $('searchStatus').hidden = false; $('searchStatus').classList.remove('error'); $('searchStatus').textContent = '正在搜索「' + kw + '」…';
-    $('searchResults').innerHTML = ''; $('searchEnd').innerHTML = '';
-    changeStore(function (st) { st.keywords = [kw].concat(st.keywords.filter(function (k) { return k !== kw; })).slice(0, 12); }).catch(function () {});
+    $('searchResults').innerHTML = '<div class="hg-ep-state">正在检索红果剧集库…</div>';
+    $('searchEnd').innerHTML = '';
+    changeStore(function (st) { st.keywords = [kw].concat(st.keywords.filter(function (k) { return k !== kw; })).slice(0, 12); }).then(renderSearchHistory).catch(function () {});
     await loadMoreSearch();
   }
   async function loadMoreSearch() {
@@ -5455,7 +7495,7 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
       s.items = window.HongguoData.unique(s.items.concat((r.items || []).map(remember)));
       s.page = page; s.hasMore = !!r.hasMore; s.force = false;
       $('searchStatus').hidden = false; $('searchStatus').classList.toggle('error', !!r.local);
-      $('searchStatus').textContent = (r.source || 'App 搜索') + ' · 已加载 ' + s.items.length + ' 部' + (r.error ? ' · ' + r.error : '');
+      $('searchStatus').textContent = (r.source || 'App 剧集搜索') + ' · 已找到 ' + s.items.length + ' 部' + (r.error ? ' · ' + r.error : '');
       renderSearchResults();
       $('searchEnd').innerHTML = s.hasMore
         ? '<button type="button" class="glass-pill-btn primary" id="searchMoreBtn">加载更多结果</button>'
@@ -5464,6 +7504,7 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
       if (s !== searchState || seq !== searchSerial) return;
       $('searchStatus').hidden = false; $('searchStatus').classList.add('error');
       $('searchStatus').textContent = errorText(e);
+      $('searchResults').innerHTML = '';
       $('searchEnd').innerHTML = '<button type="button" class="glass-pill-btn primary" id="searchRetryBtn">重试搜索</button>';
     } finally {
       if (s === searchState && seq === searchSerial) s.loading = false;
@@ -5522,7 +7563,7 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
   var navOwner = 'hg24-' + Date.now().toString(36), navRootUrl = location.href.replace(/#__hg24=.*$/, '');
   var navReady = false, navApplying = false, navPending = false;
   function navDepth() {
-    return (deckState.open ? 1 : 0) + (searchOpen ? 1 : 0) + (detailOpen ? 1 : 0) + (dockOpen ? 1 : 0) + (filterOpen ? 1 : 0) + layers.length;
+    return (deckState.open ? 1 : 0) + (searchOpen ? 1 : 0) + (detailOpen ? 1 : 0) + detailStack.length + (dockOpen ? 1 : 0) + (filterOpen ? 1 : 0) + layers.length;
   }
   function navOwned(s) { return s && s.hg24 && s.hg24.owner === navOwner ? Number(s.hg24.depth) : -1; }
   function navStamp(n) { return { hg24: { owner: navOwner, depth: n } }; }
@@ -5803,7 +7844,7 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
       } catch (e) {}
     };
     $('detailAllEpBtn').onclick = openEpisodeModal;
-    $('detailRefreshBtn').onclick = function () { if (currentDetail) loadDetailEpisodes(detailSerial, true); };
+    $('detailRefreshBtn').onclick = function () { if (currentDetail) { loadDetailEpisodes(detailSerial, true); loadDetailMeta(detailSerial, true); } };
     $('detailReadMore').onclick = function () { if (!currentDetail) return; currentDetail.synopsisExpanded = !currentDetail.synopsisExpanded; renderDetailUI(); };
     $('detailOrderBtn').onclick = function () { if (!currentDetail) return; currentDetail.descending = !currentDetail.descending; currentDetail.epPage = 0; renderDetailUI(); };
     $('detailLocateBtn').onclick = function () {
@@ -5814,13 +7855,28 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
       renderDetailUI();
     };
 
-    // Search form
+    // Search form & live autocomplete input
     $('searchForm').onsubmit = function (e) { e.preventDefault(); runSearch($('searchInput').value, false); };
+    $('searchInput').addEventListener('input', function () { scheduleSearchSuggest(this.value); });
+    $('searchInput').addEventListener('focus', function () {
+      if (searchOpen && searchState && searchState.mode === 'results' && this.value.trim()) {
+        scheduleSearchSuggest(this.value);
+      }
+    });
+    $('searchClearBtn').onclick = function () {
+      var inp = $('searchInput');
+      inp.value = '';
+      updateSearchClearBtn();
+      clearTimeout(suggestTimer); suggestSerial++;
+      if (searchState) searchState.keyword = '';
+      setSearchView('landing');
+      try { inp.focus(); } catch (e) {}
+    };
     $('searchExactBtn').onclick = function () {
       if (!searchState) return;
       searchState.exact = !searchState.exact;
       this.classList.toggle('active', searchState.exact);
-      this.textContent = searchState.exact ? '仅看完全同名' : '显示全部相关';
+      this.textContent = searchState.exact ? '仅同名 ✓' : '仅同名';
       if (searchState.keyword) renderSearchResults();
     };
 
@@ -5920,9 +7976,25 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
       }
       if (el.hasAttribute('data-open-id')) {
         var id = el.getAttribute('data-open-id');
-        if (registry[id]) openDetail(registry[id]);
+        if (registry[id]) openDetail(registry[id], false);
         return;
       }
+      if (el.hasAttribute('data-open-nested-id')) {
+        if (el.getAttribute('data-upcoming') === '1') { toast('该季即将上线，暂未开放正片选集'); return; }
+        var nid = el.getAttribute('data-open-nested-id');
+        if (registry[nid]) openDetail(registry[nid], 'push');
+        return;
+      }
+      if (el.hasAttribute('data-tag-search')) { openSearchWithKeyword(el.getAttribute('data-tag-search')); return; }
+      if (el.hasAttribute('data-actor-idx')) { openActorModal(Number(el.getAttribute('data-actor-idx'))); return; }
+      if (el.hasAttribute('data-actor-search')) { openSearchWithKeyword(el.getAttribute('data-actor-search')); return; }
+      if (el.hasAttribute('data-open-reviews')) { openReviewsModal(); return; }
+      if (el.id === 'detailAuthorSpeak') { openAuthorSpeakModal(); return; }
+      if (el.id === 'detailAllReviewsBtn') { openReviewsModal(); return; }
+      if (el.id === 'detailGuessRefreshBtn') { refreshGuessLike(); return; }
+      if (el.id === 'detailMetaRetryBtn' && currentDetail) { loadDetailMeta(detailSerial, true); return; }
+      if (el.id === 'toggleAiDimsBtn' && currentDetail) { currentDetail.aiExpanded = !currentDetail.aiExpanded; renderDetailMetaUI(); return; }
+      if (el.id === 'reviewsLoadMoreBtn') { loadMoreModalReviews(); return; }
       if (el.hasAttribute('data-open-filter-drawer')) { openFilterDrawer(); return; }
       if (el.hasAttribute('data-deck-retry')) { loadCategoryData(deckState.catId, { force: true, resetItems: true, priority: 10 }); return; }
 
@@ -6000,7 +8072,48 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
       if (el.hasAttribute('data-web-retry') && webPlayer) { loadWebEpisode(webPlayer.index); return; }
       if (el.hasAttribute('data-web-ep') && webPlayer) { loadWebEpisode(Number(el.getAttribute('data-web-ep'))); return; }
 
-      // Search & History buttons
+      // Search, Discover, Shortcuts & History buttons
+      if (el.hasAttribute('data-search-jump')) {
+        var jcat = el.getAttribute('data-search-jump');
+        closeSearchDialog();
+        openCategoryDeck(jcat, '');
+        return;
+      }
+      if (el.id === 'searchGuessSwapBtn') {
+        var pool = searchDiscoverCache.guessWords || [];
+        if (pool.length > 6) {
+          searchDiscoverCache.guessOffset = (searchDiscoverCache.guessOffset + 6) % pool.length;
+          renderSearchGuessWords();
+        } else {
+          ensureSearchDiscover('ranklist_hot_search_sc', true);
+        }
+        return;
+      }
+      if (el.hasAttribute('data-srank-board')) {
+        var bId = el.getAttribute('data-srank-board');
+        if (bId && bId !== searchDiscoverCache.activeBoard) {
+          searchDiscoverCache.activeBoard = bId;
+          renderSearchRankGrid();
+          ensureSearchDiscover(bId, false);
+        }
+        return;
+      }
+      if (el.hasAttribute('data-srank-retry')) {
+        ensureSearchDiscover(searchDiscoverCache.activeBoard, true);
+        return;
+      }
+      if (el.hasAttribute('data-srank-upcoming')) {
+        var rawTitle = el.getAttribute('data-srank-upcoming') || '';
+        var baseKw = rawTitle.replace(/[：:\s]*(?:第[一二三四五六七八九十百\d]+季|第\d+部).*$/i, '').trim() || rawTitle;
+        toast('该季即将上线，为你检索同系列剧集');
+        runSearch(baseKw, false);
+        return;
+      }
+      if (el.hasAttribute('data-search-type') && searchState) {
+        searchState.typeFilter = el.getAttribute('data-search-type') || 'all';
+        renderSearchResults();
+        return;
+      }
       if (el.hasAttribute('data-search-kw')) { runSearch(el.getAttribute('data-search-kw'), false); return; }
       if (el.hasAttribute('data-del-kw')) {
         var del = el.getAttribute('data-del-kw');
@@ -6083,7 +8196,7 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
     renderHomeLayout();
     if (ensureCatState('hot').items.length) renderHeroFromItems(ensureCatState('hot').items.slice(0, 8));
 
-    // 2. Kick off local plugin bootstrap + staggered priority-queued live loads (respects 2-slot concurrency!)
+    // 2. Kick off local plugin bootstrap + staggered priority-queued live loads (respects 3-slot concurrency!)
     ensureLocal(false).then(function () {
       loadCategoryData('hot', { priority: 7 });
       loadCategoryData('drama', { priority: 6 });
@@ -6092,6 +8205,7 @@ window.HG_DEPLOYMENT13 = { service: '', password: '', mode: 'local-plugin' };
       loadCategoryData('latest', { priority: 2 });
       loadCategoryData('new_rank', { priority: 2 });
       loadCategoryData('recommend', { priority: 1 });
+      setTimeout(function () { ensureSearchDiscover('ranklist_hot_search_sc', false); }, 1400);
     }).catch(function (err) {
       var msg = errorText(err);
       if ($('heroTitle') && !heroItems.length) $('heroTitle').textContent = '红果本机服务未连接';
