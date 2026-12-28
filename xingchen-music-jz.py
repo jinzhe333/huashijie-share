@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-# 星尘音乐 | JZ定制PY v18 —— OK影视/TVBox Python 爬虫
+# 星尘音乐 | JZ定制PY v19 —— OK影视/TVBox Python 爬虫
 # 由星尘音乐 buye T4 JS 路由改写：不依赖不夜系统。py 里跑不了 JS 引擎，
 # 本版把内嵌星尘/洛雪(lx-music)音源脚本的 musicUrl 接口逐个扒出重写成
 # Python 多接口竞速/兜底（无 key 接口；带第三方 key 的接口不内嵌、不用）。
@@ -426,11 +426,23 @@ class Spider(BaseSpider):
             # 各平台首页第一个强加单依纯（fei 2026-12-27）
             try:
                 fav = []
-                for plat in (tid, "kw", "wy", "tx", "mg"):
-                    fav = [x for x in self._search(plat, "单依纯")
-                           if "单依纯" in (x.get("artist") or "")]
+                if tid == "tx":
+                    # QQ榜单强加改独白（fei 2026-12-28：想你时风起是旧热歌，
+                    # 挂新歌榜太假），封面用独白专辑图
+                    fav = [x for x in self._search("tx", "单依纯 独白")
+                           if "单依纯" in (x.get("artist") or "")
+                           and x.get("name") == "独白"]
                     if fav:
-                        break
+                        fav[0] = dict(fav[0])
+                        fav[0]["pic"] = ("http://p2.music.126.net/"
+                                         "jTLjykNmGO4NqVUaC-i-Eg==/"
+                                         "109951174498623279.jpg")
+                if not fav:
+                    for plat in (tid, "kw", "wy", "tx", "mg"):
+                        fav = [x for x in self._search(plat, "单依纯")
+                               if "单依纯" in (x.get("artist") or "")]
+                        if fav:
+                            break
                 if fav:
                     f = dict(fav[0])
                     if not f.get("pic"):
