@@ -10,6 +10,7 @@ proxies:
         reserved: [150, 131, 149]
         allowed-ips: ['0.0.0.0/0']
         persistent-keepalive: 25
+    amnezia-wg-option: {jc: 4, jmin: 25, jmax: 51, s1: 0, s2: 0, h1: 1, h2: 2, h3: 3, h4: 4, i1: "<r 2><b 0x81800001000100000000037777770a636c6f7564666c61726503636f6d0000010001c00c0001000100000258000468107b60>"}
     mtu: 1280
     udp: true
     remote-dns-resolve: true
@@ -25,6 +26,7 @@ proxies:
         reserved: [150, 131, 149]
         allowed-ips: ['0.0.0.0/0']
         persistent-keepalive: 25
+    amnezia-wg-option: {jc: 4, jmin: 25, jmax: 51, s1: 0, s2: 0, h1: 1, h2: 2, h3: 3, h4: 4, i1: "<r 2><b 0x81800001000100000000037777770a636c6f7564666c61726503636f6d0000010001c00c0001000100000258000468107b60>"}
     mtu: 1280
     udp: true
     remote-dns-resolve: true
@@ -40,6 +42,7 @@ proxies:
         reserved: [150, 131, 149]
         allowed-ips: ['0.0.0.0/0']
         persistent-keepalive: 25
+    amnezia-wg-option: {jc: 4, jmin: 25, jmax: 51, s1: 0, s2: 0, h1: 1, h2: 2, h3: 3, h4: 4, i1: "<r 2><b 0x81800001000100000000037777770a636c6f7564666c61726503636f6d0000010001c00c0001000100000258000468107b60>"}
     mtu: 1280
     udp: true
     remote-dns-resolve: true
@@ -55,6 +58,7 @@ proxies:
         reserved: [150, 131, 149]
         allowed-ips: ['0.0.0.0/0']
         persistent-keepalive: 25
+    amnezia-wg-option: {jc: 4, jmin: 25, jmax: 51, s1: 0, s2: 0, h1: 1, h2: 2, h3: 3, h4: 4, i1: "<r 2><b 0x81800001000100000000037777770a636c6f7564666c61726503636f6d0000010001c00c0001000100000258000468107b60>"}
     mtu: 1280
     udp: true
     remote-dns-resolve: true
