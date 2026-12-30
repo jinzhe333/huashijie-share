@@ -1,5 +1,5 @@
 proxies:
-  - name: "WG-500"
+  - name: "🇭🇰香港WG-500"
     type: wireguard
     private-key: "iI4A7qsgbBGw7Uy8p9KzvCXSvqvB0DsfTakAMeHNfEU="
     ip: 172.16.0.2
@@ -15,7 +15,7 @@ proxies:
     udp: true
     remote-dns-resolve: true
     dns: [ 1.1.1.1, 8.8.8.8 ]
-  - name: "WG-2408"
+  - name: "🇭🇰香港WG-2408"
     type: wireguard
     private-key: "iI4A7qsgbBGw7Uy8p9KzvCXSvqvB0DsfTakAMeHNfEU="
     ip: 172.16.0.2
@@ -31,7 +31,7 @@ proxies:
     udp: true
     remote-dns-resolve: true
     dns: [ 1.1.1.1, 8.8.8.8 ]
-  - name: "WG-1701"
+  - name: "🇭🇰香港WG-1701"
     type: wireguard
     private-key: "iI4A7qsgbBGw7Uy8p9KzvCXSvqvB0DsfTakAMeHNfEU="
     ip: 172.16.0.2
@@ -47,7 +47,7 @@ proxies:
     udp: true
     remote-dns-resolve: true
     dns: [ 1.1.1.1, 8.8.8.8 ]
-  - name: "WG-4500"
+  - name: "🇭🇰香港WG-4500"
     type: wireguard
     private-key: "iI4A7qsgbBGw7Uy8p9KzvCXSvqvB0DsfTakAMeHNfEU="
     ip: 172.16.0.2
