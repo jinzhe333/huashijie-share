@@ -1,0 +1,129 @@
+
+mixed-port: 7890
+allow-lan: false
+log-level: info
+ipv6: false
+unified-delay: true
+tcp-concurrent: true
+
+dns:
+  enable: true
+  listen: 0.0.0.0:1053
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-range: 198.18.0.1/16
+  default-nameserver:
+    - 223.5.5.5
+    - 119.29.29.29
+  nameserver:
+    - https://doh.pub/dns-query
+    - https://dns.alidns.com/dns-query
+  fake-ip-filter:
+    - "*.lan"
+    - "*.local"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "mtalk.google.com"
+    - "*.stun.*.*"
+
+rule-providers:
+  reject:
+    type: http
+    behavior: domain
+    url: "https://cdn.jsdelivr.net/gh/Loyalsoldier/clash-rules@release/reject.txt"
+    path: ./ruleset/reject.yaml
+    interval: 86400
+  anti-ads:
+    type: http
+    behavior: classical
+    url: "https://cdn.jsdelivr.net/gh/privacy-protection-tools/anti-AD@master/anti-ad-clash.yaml"
+    path: ./ruleset/anti-ad.yaml
+    interval: 86400
+
+proxies:
+  - name: "WG-500"
+    type: wireguard
+    private-key: "iI4A7qsgbBGw7Uy8p9KzvCXSvqvB0DsfTakAMeHNfEU="
+    ip: 172.16.0.2
+    peers:
+      - server: 8.35.211.250
+        port: 500
+        public-key: "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo="
+        reserved: [150, 131, 149]
+        allowed-ips: ['0.0.0.0/0']
+        persistent-keepalive: 25
+    amnezia-wg-option: {jc: 4, jmin: 25, jmax: 51, s1: 0, s2: 0, h1: 1, h2: 2, h3: 3, h4: 4, i1: "<r 2><b 0x81800001000100000000037777770a636c6f7564666c61726503636f6d0000010001c00c0001000100000258000468107b60>"}
+    mtu: 1280
+    udp: true
+    remote-dns-resolve: true
+    dns: [ 1.1.1.1, 8.8.8.8 ]
+  - name: "WG-2408"
+    type: wireguard
+    private-key: "iI4A7qsgbBGw7Uy8p9KzvCXSvqvB0DsfTakAMeHNfEU="
+    ip: 172.16.0.2
+    peers:
+      - server: 8.35.211.250
+        port: 2408
+        public-key: "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo="
+        reserved: [150, 131, 149]
+        allowed-ips: ['0.0.0.0/0']
+        persistent-keepalive: 25
+    amnezia-wg-option: {jc: 4, jmin: 25, jmax: 51, s1: 0, s2: 0, h1: 1, h2: 2, h3: 3, h4: 4, i1: "<r 2><b 0x81800001000100000000037777770a636c6f7564666c61726503636f6d0000010001c00c0001000100000258000468107b60>"}
+    mtu: 1280
+    udp: true
+    remote-dns-resolve: true
+    dns: [ 1.1.1.1, 8.8.8.8 ]
+  - name: "WG-1701"
+    type: wireguard
+    private-key: "iI4A7qsgbBGw7Uy8p9KzvCXSvqvB0DsfTakAMeHNfEU="
+    ip: 172.16.0.2
+    peers:
+      - server: 8.35.211.250
+        port: 1701
+        public-key: "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo="
+        reserved: [150, 131, 149]
+        allowed-ips: ['0.0.0.0/0']
+        persistent-keepalive: 25
+    amnezia-wg-option: {jc: 4, jmin: 25, jmax: 51, s1: 0, s2: 0, h1: 1, h2: 2, h3: 3, h4: 4, i1: "<r 2><b 0x81800001000100000000037777770a636c6f7564666c61726503636f6d0000010001c00c0001000100000258000468107b60>"}
+    mtu: 1280
+    udp: true
+    remote-dns-resolve: true
+    dns: [ 1.1.1.1, 8.8.8.8 ]
+  - name: "WG-4500"
+    type: wireguard
+    private-key: "iI4A7qsgbBGw7Uy8p9KzvCXSvqvB0DsfTakAMeHNfEU="
+    ip: 172.16.0.2
+    peers:
+      - server: 8.35.211.250
+        port: 4500
+        public-key: "bmXOC+F1FxEMF9dyiK2H5/1SUtzH0JuVo51h2wPfgyo="
+        reserved: [150, 131, 149]
+        allowed-ips: ['0.0.0.0/0']
+        persistent-keepalive: 25
+    amnezia-wg-option: {jc: 4, jmin: 25, jmax: 51, s1: 0, s2: 0, h1: 1, h2: 2, h3: 3, h4: 4, i1: "<r 2><b 0x81800001000100000000037777770a636c6f7564666c61726503636f6d0000010001c00c0001000100000258000468107b60>"}
+    mtu: 1280
+    udp: true
+    remote-dns-resolve: true
+    dns: [ 1.1.1.1, 8.8.8.8 ]
+proxy-groups:
+  - name: "🚀 节点选择"
+    type: select
+    proxies: ["🔄 自动选择", DIRECT, "WG-500", "WG-2408", "WG-1701", "WG-4500"]
+
+  - name: "🔄 自动选择"
+    type: url-test
+    url: "http://www.gstatic.com/generate_204"
+    interval: 120
+    tolerance: 30
+    proxies: ["WG-500", "WG-2408", "WG-1701", "WG-4500"]
+
+rules:
+  # ---- 去广告（命中即拒绝）----
+  - RULE-SET,reject,REJECT
+  - RULE-SET,anti-ads,REJECT
+  # ---- 局域网 / 国内直连 ----
+  - GEOIP,LAN,DIRECT,no-resolve
+  - GEOSITE,cn,DIRECT
+  - GEOIP,CN,DIRECT
+  # ---- 其余走代理 ----
+  - MATCH,🚀 节点选择
